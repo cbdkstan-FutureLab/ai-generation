@@ -1,0 +1,7 @@
+# Founder review preview (not a release)
+
+This isolated static preview addresses FutureLab #149. Start at /, use /login or /register, then /member. Registration requires an initially unchecked Community Rules box to advance to a simulated member page; it creates no account. Privacy, guardian guidance and any future marketing consent are separate. Demo email and password are read-only illustrations. Using the help action sends no email. Discussion has no data, posting or messaging. English, Simplified Chinese and Bahasa Malaysia are provided. Locale is the only persisted browser preference. No backend, DNS, project, payment or production changes are part of this branch.
+
+Visual references: the founder-approved nature + AI direction is implemented, not a pixel reconstruction. The existing shipped students-collaborating.webp is reused provisionally and two simple in-repository SVG activity illustrations supplement it. No official logo or exact new CGI is claimed. No activities or dates are represented as confirmed.
+
+Checks: run `node preview-smoke.mjs` for a dependency-free browser-API fixture; this is not a real browser or visual test. In the existing protected Vercel Preview, check 360/390/768/1280 px, keyboard & pause behavior, reduced motion, all three languages, every route, proper demo states, and no requests that collect data. Obtain desktop/mobile screenshots and product review before any separate launch decision.
