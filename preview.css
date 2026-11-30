@@ -29,3 +29,12 @@ body{line-height:1.48} h1,h2,h3,.title,.section h2,.card h1{font-family:ui-round
 .account-links a:hover{background:#e8f4ea}
 @media(max-width:980px){.mast .bar{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.bar .primary-nav{grid-row:2;grid-column:1/-1;justify-content:flex-start}.account-actions{grid-row:1;grid-column:2}.mast .brand{grid-column:1;grid-row:1}}
 @media(max-width:760px){.homehero::before{background-position:55% center}.homehero::after{background:linear-gradient(180deg,rgba(240,249,248,.91) 0%,rgba(240,249,248,.74) 34%,rgba(240,249,248,0) 77%)}.account-menu summary{padding:7px 9px;font-size:.74rem}.account-actions{gap:5px}.account-actions .language{max-width:55px;font-size:.73rem}.mast .bar{column-gap:6px}.mast .brand{font-size:clamp(.68rem,3.3vw,.93rem)}}
+
+/* One left-moving tape, with an identical first frame at the loop boundary. */
+.photo-track{display:flex;height:100%;width:100%;transform:translateX(0);transition:transform 320ms cubic-bezier(.4,0,.25,1)}
+.slide-frame .photo-track img{flex:0 0 100%;min-width:0;display:block;object-position:50% 48%}
+.photo-track[data-position="1"]{transform:translateX(-100%)}
+.photo-track[data-position="2"]{transform:translateX(-200%)}
+.photo-track[data-position="3"]{transform:translateX(-300%)}
+.photo-track[data-instant="true"]{transition:none}
+@media(prefers-reduced-motion:reduce){.photo-track{transition:none}}

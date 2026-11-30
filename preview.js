@@ -6,6 +6,7 @@ const page=known.has(document.body.dataset.page)?document.body.dataset.page:"hom
 const pic=["/students-collaborating.webp","/preview-patterns.svg","/preview-makers.svg"];
 const m=window.matchMedia("(prefers-reduced-motion: reduce)");
 let lang="en"; try{const l=localStorage.getItem("agc-language"); if(Object.hasOwn(I,l))lang=l;}catch{}
+let shiftTimer=0;
 let slide=0,paused=false,hover=false,focus=false,timer=0,checked=false,show=false,reset=false,discussion=false;
 const $=s=>root.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -17,14 +18,22 @@ zh:{about:"关于我们",topic:"社群",moments:"社群精彩时刻",h:"一个�
 ms:{about:"Tentang kami",topic:"Komuniti",moments:"Detik komuniti",h:"Komuniti untuk anak muda yang ingin tahu.",desc:"Kenali rakan baharu, kongsi idea dan terokai bagaimana AI membentuk dunia kita.",ages:"Untuk umur 5–20 tahun, termasuk kanak-kanak 7–10 tahun.",join:"Sertai komuniti",first:"Suara muda, idea baharu",firstText:"Bengkel · Pertemuan · Perkongsian penceramah",news:"Aktiviti akan datang",care:"Ruang untuk setiap peringkat usia",careText:"Peserta muda juga dialu-alukan. Aktiviti dirancang mengikut umur, dengan bimbingan yang sesuai.",safety:"Hormat, baik hati dan utamakan keselamatan.",welcome:"Selamat kembali",loginSub:"Log masuk ke komuniti anda.",registration:"Sertai komuniti anda",registerSub:"Terokai AI, cipta bersama dan kongsi idea anda.",unavailable:"Pendaftaran e-mel dan log masuk belum dibuka. Halaman ini tidak mengumpul maklumat anda.",member:"Selamat datang ke komuniti anda",memberSub:"Tempat untuk belajar tentang AI, berkongsi idea dan mengenali rakan baharu.",sample:"Contoh ruang ahli · Akaun tidak diperlukan",none:"Belum ada pengumuman baharu. Kemas kini pertama akan datang.",topics:["AI dan kreativiti","Idea untuk masa depan","Soalan daripada ahli muda"],moderated:"Ruang berpengawasan yang dirancang",theme:"Bulan ini dalam komuniti",guide:"Ahli muda perlu mendapat bimbingan ibu bapa atau penjaga.",email:"Alamat e-mel",pw:"Kata laluan",rules:"Kandungan dewasa, gangguan, penghinaan dan bahasa kesat dilarang. Hormati satu sama lain dan jaga keselamatan ahli muda.",privacy:"Pendaftaran dan perbincangan belum dibuka. Laman ini tidak mengumpul maklumat daripada borang tidak aktif. Pilihan bahasa kekal dalam pelayar ini."}
 };
 const pimg=["/community-outdoors.webp","/community-workshop.webp","/students-collaborating.webp"];
-const HOME_SLIDE_MS=600;
+const HOME_SLIDE_MS=1600, HOME_SLIDE_TRANSITION_MS=340;
+const homePhotos=["/community-mural.webp","/community-light-festival.webp","/community-garden-trail.webp"];
+const homeStories={
+ en:[["A greener city, painted together","Community art · Young voices, new ideas"],["Light up the plaza","Outdoor digital art · Create together"],["Follow the garden trail","Explore outdoors · Discover as a team"]],
+ zh:[["一起画一座更绿的城市","社群创作 · 让年轻点子被看见"],["点亮广场","户外数字艺术 · 一起创作"],["跟着花园线索去探索","户外探索 · 一起发现"]],
+ ms:[["Lukis bandar lebih hijau bersama","Seni komuniti · Suara muda, idea baharu"],["Terangi dataran","Seni digital luar · Cipta bersama"],["Ikuti jejak di taman","Teroka di luar · Temui bersama"]]
+};
+const photoTrack=()=>`<div id="slideTrack" class="photo-track" data-position="${slide}" data-instant="true" aria-hidden="true">${[...homePhotos,homePhotos[0]].map((src,i)=>`<img src="${src}" alt="" width="960" height="600"${i===0?' fetchpriority="high"':''}>`).join("")}</div>`;
 const accountLabel={en:"Sign up / Login",zh:"注册 / 登录",ms:"Daftar / Log masuk"};
-const panel=(d,w)=>`<section class="carousel" aria-label="${esc(d.announcements)}" tabindex="0" data-carousel><div class="postcard"><span class="moment">${esc(w.moments)}</span><div class="slide-frame"><img id="slidePic" alt="" width="900" height="565" fetchpriority="high"></div><div class="slide-meta" id="slideText" aria-live="off"><h2 id="slideTitle"></h2><p id="slideDescription"></p></div>${btn("prev","‹","control previous",`aria-label="${esc(d.slideLeft)}"`)}${btn("next","›","control next",`aria-label="${esc(d.slideRight)}"`)}</div><div class="controls">${[0,1,2].map(i=>btn("dot"+i,String(i+1),"dot",`aria-label="${esc(d.slide)} ${i+1}"`)).join("")}${page==="home"?"":btn("pause","Ⅱ","control pause",`id="pause" aria-label="${esc(d.pause)}"`)}</div></section>`;
+const panel=(d,w)=>`<section class="carousel" aria-label="${esc(d.announcements)}" tabindex="0" data-carousel><div class="postcard"><span class="moment">${esc(w.moments)}</span><div class="slide-frame">${page==="home"?photoTrack():'<img id="slidePic" alt="" width="900" height="565" fetchpriority="high">'}</div><div class="slide-meta" id="slideText" aria-live="off"><h2 id="slideTitle"></h2><p id="slideDescription"></p></div>${btn("prev","‹","control previous",`aria-label="${esc(d.slideLeft)}"`)}${btn("next","›","control next",`aria-label="${esc(d.slideRight)}"`)}</div><div class="controls">${[0,1,2].map(i=>btn("dot"+i,String(i+1),"dot",`aria-label="${esc(d.slide)} ${i+1}"`)).join("")}${page==="home"?"":btn("pause","Ⅱ","control pause",`id="pause" aria-label="${esc(d.pause)}"`)}</div></section>`;
 const tiles=(d)=>`<div class="activity-grid">${d.activities.map(([title,summary],i)=>`<article class="tile"><img src="${pimg[i%3]}" alt="" loading="lazy" width="450" height="245"><div><h3>${esc(title)}</h3><span>${esc(d.pending)}</span><p>${esc(summary)}</p></div></article>`).join("")}</div>`;
-const nav=(d,w)=>`<a class="skip" href="#main">${esc(d.skip)}</a><header class="mast"><div class="wrap bar"><a class="brand" href="/">AI GENERATION COMMUNITY</a><nav class="primary-nav" aria-label="${esc(d.nav[0])}">${link("/#about",w.about)}${link("/#activities",d.nav[1])}${link("/#announcements",d.announcements)}${link("/member",w.topic)}${link("/register",w.join,"nav-join")}</nav><div class="account-actions"><select id="language" class="language" aria-label="English / 中文 / Bahasa Malaysia"><option value="en" ${lang==="en"?"selected":""}>EN</option><option value="zh" ${lang==="zh"?"selected":""}>中文</option><option value="ms" ${lang==="ms"?"selected":""}>BM</option></select><details class="account-menu"><summary>${esc(accountLabel[lang])}</summary><div class="account-links">${link("/register",d.signup)}${link("/login",d.login)}</div></details></div></div></header>`;
+const nav=(d,w)=>`<a class="skip" href="#main">${esc(d.skip)}</a><header class="mast"><div class="wrap bar"><a class="brand" href="/">AI GENERATION COMMUNITY</a><nav class="primary-nav" aria-label="${esc(d.nav[0])}">${link("/#about",w.about)}${link("/#activities",d.nav[1])}${link("/#announcements",d.announcements)}${link("/member",w.topic)}</nav><div class="account-actions"><select id="language" class="language" aria-label="English / 中文 / Bahasa Malaysia"><option value="en" ${lang==="en"?"selected":""}>EN</option><option value="zh" ${lang==="zh"?"selected":""}>中文</option><option value="ms" ${lang==="ms"?"selected":""}>BM</option></select><details class="account-menu"><summary>${esc(accountLabel[lang])}</summary><div class="account-links">${link("/register",d.signup)}${link("/login",d.login)}</div></details></div></div></header>`;
 const foot=(d)=>`<footer class="footer"><div class="wrap"><strong>AI GENERATION COMMUNITY</strong><div class="link-row">${link("/login",d.login)}${link("/privacy",d.privacy)}${link("/rules",d.rules)}</div></div></footer>`;
 const form=(d,w)=>`<section class="formpage"><div class="wrap form-layout"><aside class="form-art"><img src="/community-workshop.webp" alt="" width="1000" height="1200"></aside><div class="card"><h1>${esc(page==="login"?w.welcome:w.registration)}</h1><p>${esc(page==="login"?w.loginSub:w.registerSub)}</p><p class="notice" id="unavailable">${esc(w.unavailable)}</p><div class="field"><label for="email">${esc(w.email)}</label><input id="email" type="email" disabled aria-describedby="unavailable"></div><div class="field"><label for="password">${esc(w.pw)}</label><input id="password" type="password" disabled aria-describedby="unavailable"></div>${page==="register"?`<p class="small">${link("/rules",d.rules)} · ${link("/privacy",d.privacy)}</p>`:""}<button class="btn submit" disabled>${esc(page==="login"?d.login:d.signup)}</button><p class="small form-link">${link(page==="login"?"/register":"/login",page==="login"?d.signup:d.login)}</p><p class="small guardian">${esc(w.guide)}</p></div></div></section>`;
 function render(){
+ window.clearTimeout(shiftTimer);shiftTimer=0;
  const d=I[lang],w=W[lang]; document.documentElement.lang=d.locale; document.title="AI Generation Community · "+({login:d.login,register:d.signup,member:w.topic,rules:d.rules,privacy:d.privacy}[page]||d.nav[0]);
  let body;
  if(page==="home")body=`<section class="hero homehero" id="about"><div class="wrap heroLayout"><div class="hero-copy"><h1 class="title">${esc(w.h)}</h1><p class="intro">${esc(w.desc)}</p><p class="ages">${esc(w.ages)}</p>${link("/register",w.join+"  →","btn alt")}</div>${panel(d,w)}</div></section><section class="section" id="activities"><div class="wrap"><div class="sect-title" id="announcements"><h2>${esc(w.news)}</h2><p>${esc(d.pending)}</p></div>${tiles(d)}</div></section><section class="wrap care"><img src="/community-workshop.webp" alt="" width="550" height="280" loading="lazy"><div><h2>${esc(w.care)}</h2><p>${esc(w.careText)}</p></div></section><aside class="wrap safety"><span aria-hidden="true">◇</span>${esc(w.safety)} ${link("/rules",d.rules)}</aside>`;
@@ -37,13 +46,30 @@ function render(){
 }
 function schedule(){
  window.clearTimeout(timer); timer=0;
- if(!$("[data-carousel]")||paused||m.matches||hover||focus||document.hidden)return;
- timer=window.setTimeout(()=>{slide=(slide+1)%3;update(false);schedule();},page==="home"?HOME_SLIDE_MS:7000);
+ if(!$("[data-carousel]")||shiftTimer||paused||m.matches||hover||focus||document.hidden)return;
+ timer=window.setTimeout(()=>setSlide((slide+1)%3,false,true),page==="home"?HOME_SLIDE_MS:7000);
+}
+function setSlide(next,user,animate=false){
+ const track=page==="home"?$("#slideTrack"):null;
+ if(track&&animate&&!m.matches&&next===(slide+1)%3){
+  if(shiftTimer)return;
+  track.setAttribute("data-instant","false");
+  track.setAttribute("data-position",String(slide===2?3:next));
+  shiftTimer=window.setTimeout(()=>{
+   shiftTimer=0;slide=next;
+   if(next===0){track.setAttribute("data-instant","true");track.setAttribute("data-position","0");}
+   update(user);schedule();
+  },HOME_SLIDE_TRANSITION_MS);
+  return;
+ }
+ window.clearTimeout(shiftTimer);shiftTimer=0;slide=next;
+ if(track){track.setAttribute("data-instant","true");track.setAttribute("data-position",String(next));}
+ update(user);schedule();
 }
 function update(user){
  const d=I[lang], box=$("[data-carousel]"); if(!box)return;
- const w=W[lang], [title,desc]=slide===0?[page==="member"?w.theme:w.first,w.firstText]:d.slides[slide], img=$("#slidePic");
- if(img.getAttribute("src")!==pimg[slide]){img.src=pimg[slide];img.classList.remove("photo-shift");if(page!=="home"&&!m.matches){void img.offsetWidth;img.classList.add("photo-shift");}}
+ const w=W[lang], [title,desc]=page==="home"?homeStories[lang][slide]:(slide===0?[w.theme,w.firstText]:d.slides[slide]), img=$("#slidePic");
+ if(img&&img.getAttribute("src")!==pimg[slide]){img.src=pimg[slide];img.classList.remove("photo-shift");if(!m.matches){void img.offsetWidth;img.classList.add("photo-shift");}}
  $("#slideText").setAttribute("aria-live",user?"polite":"off");$("#slideTitle").textContent=title;$("#slideDescription").textContent=desc;
  box.querySelectorAll(".dot").forEach((v,i)=>v.setAttribute("aria-current",String(i===slide)));
  const p=$("#pause");if(!p)return;p.textContent=(paused||m.matches)?"▶":"Ⅱ";p.setAttribute("aria-label",(paused||m.matches)?d.play:d.pause);p.disabled=m.matches;p.setAttribute("aria-pressed",String(paused||m.matches));
@@ -51,7 +77,7 @@ function update(user){
 root.addEventListener("click",e=>{
  const b=e.target.closest("[data-act]"); if(!b||b.disabled)return;
  const a=b.dataset.act,d=I[lang];
- if(a==="prev"||a==="next"||/^dot[0-2]$/.test(a)){slide=a==="prev"?(slide+2)%3:a==="next"?(slide+1)%3:Number(a.slice(3));update(true);schedule();}
+ if(a==="prev"||a==="next"||/^dot[0-2]$/.test(a)){setSlide(a==="prev"?(slide+2)%3:a==="next"?(slide+1)%3:Number(a.slice(3)),true,a==="next");}
  else if(a==="pause"){paused=!paused;update(true);schedule();}
  else if(a==="password"){show=!show;$("#password").type=show?"text":"password";b.textContent=show?d.hide:d.show;b.setAttribute("aria-pressed",String(show));}
  else if(a==="forgot"||a==="close-reset"){reset=a==="forgot"?!reset:false;$("#resetBox").hidden=!reset;$("#forgot").setAttribute("aria-expanded",String(reset));if(a==="close-reset")$("#forgot").focus();}
@@ -62,7 +88,7 @@ root.addEventListener("change",e=>{
  if(e.target.id==="language"&&Object.hasOwn(I,e.target.value)){lang=e.target.value;try{localStorage.setItem("agc-language",lang);}catch{}render();$("#language").focus();}
  else if(e.target.id==="acceptRules"){checked=e.target.checked;$("#continueDemo").disabled=!checked;$("#ruleHint").textContent=checked?I[lang].rulesAccepted:I[lang].needRules;}
 });
-root.addEventListener("keydown",e=>{if(!e.target.closest("[data-carousel]"))return;if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();slide=e.key==="Home"?0:e.key==="End"?2:(slide+(e.key==="ArrowLeft"?2:1))%3;update(true);schedule();}});
+root.addEventListener("keydown",e=>{if(!e.target.closest("[data-carousel]"))return;if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();setSlide(e.key==="Home"?0:e.key==="End"?2:(slide+(e.key==="ArrowLeft"?2:1))%3,true,e.key==="ArrowRight");}});
 function enterLeave(e,key,on){const b=e.target.closest("[data-carousel]");if(!b||b.contains(e.relatedTarget))return;if(key==="focus"){focus=on;if(on&&page!=="home")paused=true;}else hover=on;schedule();}
 root.addEventListener("focusin",e=>enterLeave(e,"focus",true));
 root.addEventListener("focusout",e=>enterLeave(e,"focus",false));
