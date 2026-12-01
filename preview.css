@@ -38,3 +38,15 @@ body{line-height:1.48} h1,h2,h3,.title,.section h2,.card h1{font-family:ui-round
 .photo-track[data-position="3"]{transform:translateX(-300%)}
 .photo-track[data-instant="true"]{transition:none}
 @media(prefers-reduced-motion:reduce){.photo-track{transition:none}}
+
+
+/* A single, level homepage photo: no decorative rear card and no image overlays. */
+.homehero .postcard{width:100%;transform:none;box-sizing:border-box;border-radius:20px;background:#fffdf5}
+.homehero .postcard::before{content:none;display:none}
+.homehero .moment{position:static;display:table;margin:4px 0 8px 4px;transform:none}
+.homehero .slide-frame{width:100%;aspect-ratio:1280/801;border-radius:12px}
+.homehero .slide-frame .photo-track img{object-fit:contain;object-position:center}
+.homehero .slide-meta{position:static;background:none;border-radius:0;padding:10px 14px 7px;min-height:52px}
+.homehero .controls{margin:9px 0 0;gap:8px}
+.homehero .controls .previous,.homehero .controls .next{position:static;width:44px;height:44px;min-width:44px;min-height:44px;z-index:auto;box-shadow:0 2px 8px #1232}
+@media(max-width:760px){.homehero .postcard{border-radius:15px}.homehero .slide-frame{border-radius:9px}.homehero .slide-meta{padding:9px 7px 4px}}
