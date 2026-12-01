@@ -81,11 +81,27 @@ body{line-height:1.48} h1,h2,h3,.title,.section h2,.card h1{font-family:ui-round
 .featured-workshop .workshop-slots{margin-top:5px}
 .workshop-slots strong{white-space:nowrap}
 
-.upcoming-banner{display:flex;align-items:center;gap:clamp(10px,2.15vw,24px);padding:clamp(12px,2.3vw,27px) clamp(14px,2.65vw,34px);border-radius:19px;background:linear-gradient(112deg,#39228c,#4934b7 68%,#3a33a0);color:#fff;box-shadow:0 8px 22px #37218f35;border:2px solid #735cdf;scroll-margin-top:86px}
-.upcoming-banner h2{margin:0;color:#fff;font-size:clamp(1.65rem,4.4vw,3.75rem);line-height:1.05;font-weight:900;letter-spacing:-.02em;text-transform:uppercase;min-width:0}
-.upcoming-icon{font-size:clamp(1.25rem,3.4vw,2.75rem);line-height:1;color:#ffe78d;flex:none}
-.upcoming-date{margin-left:auto;background:#ffe98f;color:#302061;padding:6px 12px;border-radius:100px;font-size:.82rem;font-weight:900;white-space:nowrap}
-@media(max-width:570px){.upcoming-banner{flex-wrap:wrap;gap:7px 10px}.upcoming-banner h2{flex:1 1 75%}.upcoming-date{margin-left:0}}
+/* Shared reading scale for the public homepage. */
+body[data-page="home"]{--editorial-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",sans-serif;--text-size:1rem;--detail-size:.875rem;--section-size:clamp(1.25rem,1rem + 1vw,1.65rem)}
+.homehero .title,#activities h2,#activities h3,.care-every-age h2,.homehero .slide-meta h2{font-family:var(--editorial-font);letter-spacing:-.024em}
+.homehero .title{font-size:clamp(2rem,1.35rem + 2.9vw,3.55rem);font-weight:680;line-height:1.12;max-width:18ch}
+.homehero .slide-meta h2{font-size:1.08rem;line-height:1.35;font-weight:650}
+.homehero .slide-meta p,.homehero .ages{font-size:var(--detail-size);line-height:1.5}
+.homehero .intro,.care-every-age p,#activities .featured-workshop p,#activities .tile p{font-size:var(--text-size);line-height:1.55}
+.care-every-age h2,#activities .other-activities h3{font-size:var(--section-size);line-height:1.24;font-weight:660}
+#activities .upcoming-banner{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:8px 1px 11px;border-bottom:1px solid #d7dece;color:#274b3e;scroll-margin-top:86px}
+#activities .upcoming-banner h2{margin:0;min-width:0;color:inherit;font-size:var(--section-size);line-height:1.25;font-weight:660}
+.upcoming-icon{font-size:1rem;line-height:1;color:#94622b;flex:none}
+.upcoming-date{margin-inline-start:auto;color:#475e53;font-size:var(--detail-size);line-height:1.4;font-weight:620;white-space:nowrap}
+#activities .featured-workshop h3{font-size:clamp(1.65rem,1.19rem + 1.95vw,2.85rem);line-height:1.13;font-weight:730}
+#activities .workshop-kicker{font-size:var(--detail-size);font-weight:650;letter-spacing:0}
+#activities .featured-workshop .workshop-hook{font-size:1.1rem;line-height:1.4;font-weight:680}
+#activities .featured-workshop .workshop-days{font-size:var(--detail-size);font-weight:670}
+#activities .featured-workshop .workshop-timezone,.workshop-venue span{font-size:var(--detail-size)}
+#activities .workshop-slots li{font-size:var(--detail-size);line-height:1.45}
+#activities .workshop-slots strong,#activities .workshop-map{font-weight:670}
+#activities .other-activities p,#activities .tile span{font-size:var(--detail-size)}
+#activities .tile h3{font-size:1rem;font-weight:650;letter-spacing:-.012em;line-height:1.4}
 
 .footer-brand{min-width:0}
 .footer-meta,.footer-disclaimer{margin:0;overflow-wrap:anywhere}
