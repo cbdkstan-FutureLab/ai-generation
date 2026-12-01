@@ -108,3 +108,20 @@ body[data-page="home"]{--editorial-font:system-ui,-apple-system,BlinkMacSystemFo
 .footer-meta{margin-top:4px}
 .footer-meta span{display:inline-block;margin-inline-start:8px;white-space:nowrap}
 .footer-disclaimer{flex-basis:100%;border-top:1px solid var(--line);padding-top:12px}
+
+#activities .workshop-admission{margin-block:12px;padding:9px 11px;border:1px solid #cabeaf;border-radius:10px;background:#fffdf5}
+.workshop-admission ul{display:flex;flex-wrap:wrap;gap:4px 8px;list-style:none;padding:0;margin:0}
+.workshop-admission li{background:#f1e7fb;color:#382459;border-radius:6px;padding:3px 7px;font-size:var(--detail-size);font-weight:650;line-height:1.4}
+.workshop-admission li:last-child{background:#ffedbd;color:#4a3218}
+#activities .workshop-admission p{margin:5px 0 0;font-size:var(--detail-size)}
+
+/* Tactile feedback for actual controls only; no hover motion on touch screens. */
+@media(prefers-reduced-motion:no-preference){
+ :is(.btn:not(:disabled),.control:not(:disabled),.dot:not(:disabled),.account-menu summary,.account-links a,.workshop-map,.contact-cta,.account-actions .language){transition:translate .19s cubic-bezier(.2,.65,.3,1),box-shadow .19s ease,background-color .19s ease,color .19s ease,border-color .19s ease}
+ @media(hover:hover) and (pointer:fine){
+  :is(.btn:not(:disabled),.control:not(:disabled),.account-menu summary,.workshop-map,.contact-cta,.account-actions .language):hover{translate:0 -3px;box-shadow:0 6px 16px #17443428}
+  :is(.dot:not(:disabled),.account-links a):hover{translate:0 -2px;box-shadow:0 3px 8px #17443424}
+  .workshop-map:hover{box-shadow:0 7px 16px #39218433}
+ }
+ :is(.btn:not(:disabled),.control:not(:disabled),.dot:not(:disabled),.account-menu summary,.account-links a,.workshop-map,.contact-cta,.account-actions .language):active{translate:0 1px;box-shadow:0 1px 3px #17443424;transition-duration:.08s}
+}
