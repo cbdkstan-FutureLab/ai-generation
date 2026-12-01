@@ -75,3 +75,8 @@ body{line-height:1.48} h1,h2,h3,.title,.section h2,.card h1{font-family:ui-round
 .care-every-age div{padding:18px clamp(14px,2vw,32px) 18px 4px}
 @media(max-width:850px){.featured-workshop,.care-every-age{grid-template-columns:1fr}.featured-workshop{margin-top:12px}.care-every-age div{padding:5px 12px 12px}}
 @media(max-width:400px){.workshop-slots li{font-size:.82rem}.featured-workshop{padding:12px}.workshop-poster img{border-radius:9px}}
+
+.featured-workshop .workshop-days{color:#302058;font-weight:800;margin:11px 0 4px}
+.featured-workshop .workshop-timezone{margin:0 0 6px;font-size:.82rem}
+.featured-workshop .workshop-slots{margin-top:5px}
+.workshop-slots strong{white-space:nowrap}
