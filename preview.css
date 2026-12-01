@@ -50,3 +50,28 @@ body{line-height:1.48} h1,h2,h3,.title,.section h2,.card h1{font-family:ui-round
 .homehero .controls{margin:9px 0 0;gap:8px}
 .homehero .controls .previous,.homehero .controls .next{position:static;width:44px;height:44px;min-width:44px;min-height:44px;z-index:auto;box-shadow:0 2px 8px #1232}
 @media(max-width:760px){.homehero .postcard{border-radius:15px}.homehero .slide-frame{border-radius:9px}.homehero .slide-meta{padding:9px 7px 4px}}
+
+
+/* First Christmas workshop, featured above the planned activity types. */
+.featured-workshop{display:grid;grid-template-columns:minmax(310px,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(16px,3vw,40px);margin:17px 0 31px;padding:clamp(14px,2.6vw,30px);border:2px solid #b5a7eb;border-radius:24px;background:linear-gradient(120deg,#fff8df 0%,#f7e9ff 52%,#e8f9ff 100%);box-shadow:0 10px 37px #39207121;color:#291754;scroll-margin-top:90px}
+.workshop-details{min-width:0}
+.workshop-kicker{display:inline-block;padding:6px 12px;border-radius:100px;margin-bottom:7px;background:#ffd762;color:#2f1a4a;font-size:.78rem;font-weight:850;letter-spacing:.04em}
+.featured-workshop h3{margin:0 0 7px;font-size:clamp(1.65rem,3.2vw,3.3rem);line-height:1.02;letter-spacing:-.035em;color:#2b1a5a}
+.featured-workshop p{margin:7px 0;color:#493468}
+.featured-workshop .workshop-hook{color:#4430ad;font-size:clamp(1.06rem,1.8vw,1.45rem);font-weight:850;line-height:1.18}
+.workshop-instructor strong{color:#291754}
+.workshop-slots{margin:10px 0;padding:0;list-style:none;display:grid;gap:5px;color:#301a54}
+.workshop-slots li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:6px 10px;border-radius:9px;background:#fff;border:1px solid #e1d6ff;font-size:.88rem}
+.workshop-venue span{font-size:.86rem}
+.workshop-map{display:inline-flex;align-items:center;background:#322184;color:#fff;text-decoration:none;border-radius:10px;font-weight:800;margin:3px 0 0;padding:8px 14px;min-height:44px}
+.workshop-map:hover{background:#5140bb;color:#fff}
+.workshop-poster{margin:0;line-height:0;min-width:0}
+.workshop-poster img{display:block;width:100%;height:auto;aspect-ratio:1920/1260;object-fit:contain;border-radius:14px;box-shadow:0 6px 18px #321c4e2b}
+.other-activities{margin-top:8px}
+.other-activities h3{margin:0}
+.care-every-age{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(10px,3vw,32px);padding:clamp(9px,1.4vw,17px)}
+.care-every-age figure{margin:0;line-height:0;min-width:0}
+.care-every-age img{clip-path:none;width:100%;height:auto;max-height:none;object-fit:contain;display:block;border-radius:15px}
+.care-every-age div{padding:18px clamp(14px,2vw,32px) 18px 4px}
+@media(max-width:850px){.featured-workshop,.care-every-age{grid-template-columns:1fr}.featured-workshop{margin-top:12px}.care-every-age div{padding:5px 12px 12px}}
+@media(max-width:400px){.workshop-slots li{font-size:.82rem}.featured-workshop{padding:12px}.workshop-poster img{border-radius:9px}}
