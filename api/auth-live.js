@@ -1,5 +1,6 @@
 "use strict";
 const {randomBytes,createHash}=require("node:crypto");
+const {workshopStore}=require("../lib/workshop-store.js");
 const PROJECT_FINGERPRINT="401a57d0ca6d7ed10be1ad363943492c9c7ab10001cbf663d9eaa0d3aeff5654";
 const COOKIE="__Host-aigen-session";
 const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -11,18 +12,20 @@ function address(value) {
   return email.length<=254&&ADDRESS.test(email)?email:"";
 }
 const MAX_AGE=900, PROVIDER_MAX_AGE=3600, PKCE="__Host-aigen-confirm";
+const FLOW=/^[A-Za-z0-9_-]{22}$/;
 const URL_PART=/^[A-Za-z0-9_-]{16,128}$/;
-const proofCookie=(value,age)=>PKCE+"="+value+"; Path=/; Max-Age="+age+"; Secure; HttpOnly; SameSite=Lax";
-function pkceValue(h) {
- if(typeof h!=="string")return null;
- const entries=h.split(";").map(x=>x.trim()).filter(x=>x.startsWith(PKCE+"=")).map(x=>x.slice(PKCE.length+1));
+const proofCookie=(flow,value,age)=>PKCE+"-"+flow+"="+value+"; Path=/; Max-Age="+age+"; Secure; HttpOnly; SameSite=Lax";
+function pkceValue(h,flow) {
+ if(typeof h!=="string"||!FLOW.test(flow||""))return null;
+ const prefix=PKCE+"-"+flow+"=";
+ const entries=h.split(";").map(x=>x.trim()).filter(x=>x.startsWith(prefix)).map(x=>x.slice(prefix.length));
  return entries.length===1&&/^[A-Za-z0-9_-]{43}$/.test(entries[0])?entries[0]:null;
 }
 function config(e) {
   if(e.VERCEL_ENV!=="production"||e.AIGEN_LIVE_AUTH!=="enabled") return null;
   const url=e.AIGEN_SUPABASE_URL||"", key=e.AIGEN_SUPABASE_PUBLISHABLE_KEY||"";
   if(createHash("sha256").update(url).digest("hex")!==PROJECT_FINGERPRINT||!/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(key)) return null;
-  return {url,key,host:"www.ai-generation.my",signup:e.AIGEN_LIVE_SIGNUP==="enabled"};
+  return {url,key,host:"www.ai-generation.my",signup:e.AIGEN_LIVE_SIGNUP==="enabled",workshop:e.AIGEN_WORKSHOP_RSVP==="enabled"};
 }
 function cookieValue(value,seconds) {
   return COOKIE+"="+value+"; Path=/; Max-Age="+seconds+"; Secure; HttpOnly; SameSite=Strict";
@@ -52,16 +55,17 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
     const action=uri.searchParams.get("action");
     const callback=action==="confirm";
     if(headers["sec-fetch-site"]&&!["same-origin","none"].includes(headers["sec-fetch-site"])&&!callback) return reply(403,{error:"not_allowed"});
-    const methods={status:"GET",login:"POST",session:"GET",logout:"POST",signup:"POST",confirm:"GET"};
+    const methods={status:"GET",login:"POST",session:"GET",logout:"POST",signup:"POST",confirm:"GET",workshop:"GET",reserve:"POST",cancel:"POST"};
     if(!Object.hasOwn(methods,action)||(!callback&&uri.searchParams.size!==1)) return reply(404,{error:"not_found"});
     if(req.method!==methods[action]) {
       res.setHeader("Allow",methods[action]); return reply(405,{error:"not_allowed"});
     }
     if(req.method==="POST"&&(headers.origin!=="https://"+headers.host||!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(headers["content-type"]||""))) return reply(403,{error:"not_allowed"});
-    async function upstream(path,{token,data,method="GET"}={}) {
+    async function upstream(path,{token,data,method="GET",prefer}={}) {
       const headers={apikey:c.key,Accept:"application/json"};
       if(token)headers.Authorization="Bearer "+token;
       if(data)headers["Content-Type"]="application/json";
+      if(prefer)headers.Prefer=prefer;
       return fetchImpl(c.url+path,{method,headers,body:data?JSON.stringify(data):undefined,redirect:"error",cache:"no-store",signal:AbortSignal.timeout(7000)});
     }
     async function member(token,expectedEmail) {
@@ -71,16 +75,16 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
       const user=await identity.json();
       const email=address(user?.email);
       if(!UUID.test(user?.id||"")||!email||(expectedEmail&&email!==expectedEmail)||!user.email_confirmed_at||user.is_anonymous!==false) return null;
-      return {email};
+      return {email,id:user.id};
     }
     const saved=readToken(headers.cookie);
     try {
-      if(action==="status")return reply(200,{signup:c.signup});
+      if(action==="status")return reply(200,{signup:c.signup,workshop:c.workshop});
       if(callback) {
         if(!c.signup) return reply(404,{error:"unavailable"});
-        const code=uri.searchParams.get("code"), verifier=pkceValue(headers.cookie);
+        const code=uri.searchParams.get("code"), flow=uri.searchParams.get("flow"), verifier=pkceValue(headers.cookie,flow);
         let next="/login?confirmation=try_again";
-        if(uri.searchParams.size===2&&URL_PART.test(code||"")&&verifier) {
+        if(uri.searchParams.size===3&&URL_PART.test(code||"")&&verifier) {
           const verified=await upstream("/auth/v1/token?grant_type=pkce",{method:"POST",data:{auth_code:code,code_verifier:verifier}});
           if(verified.ok) {
             const answer=await verified.json();
@@ -89,7 +93,7 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
         }
         res.setHeader("Location",next);
         res.setHeader("Referrer-Policy","no-referrer");
-        return reply(303,{},null,proofCookie("",0));
+        return reply(303,{},null,next.endsWith("=done")?proofCookie(flow,"",0):null);
       }
       if(action==="logout") {
         if(saved) {
@@ -100,11 +104,18 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
       }
       if(action==="session") {
         const allowed=saved?await member(saved):null;
-        return allowed?reply(200,{member:allowed}):reply(401,{error:"sign_in_required"},["",0]);
+        return allowed?reply(200,{member:{email:allowed.email}}):reply(401,{error:"sign_in_required"},["",0]);
       }
       if(Number(headers["content-length"])>2048) return reply(413,{error:"invalid_request"});
       let body=req.body;
       if(typeof body==="string"&&Buffer.byteLength(body)<=2048) {try{body=JSON.parse(body);}catch{body=null;}}
+      if(["workshop","reserve","cancel"].includes(action)) {
+        if(!c.workshop) return reply(404,{error:"unavailable"});
+        const guardian=saved?await member(saved):null;
+        if(!guardian) return reply(401,{error:"sign_in_required"},["",0]);
+        const outcome=await workshopStore({action,id:guardian.id,body,request:(path,opts)=>upstream(path,{...opts,token:saved})});
+        return reply(outcome.status,outcome.data);
+      }
       const email=typeof body?.email==="string"&&body.email.length<=256?address(body.email):"";
       const password=body?.password;
       const isSignup=action==="signup", expected=isSignup?"accepted,email,password":"email,password";
@@ -114,13 +125,14 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
         if(!c.signup) return reply(404,{error:"unavailable"});
         const verifier=randomBytes(32).toString("base64url");
         const challenge=createHash("sha256").update(verifier).digest("base64url");
-        const redirect="https://"+c.host+"/api/auth-confirm";
+        const flow=randomBytes(16).toString("base64url");
+        const redirect="https://"+c.host+"/api/auth-confirm?flow="+flow;
         const sent=await upstream("/auth/v1/signup?redirect_to="+encodeURIComponent(redirect),{method:"POST",data:{email,password,code_challenge:challenge,code_challenge_method:"s256"}});
         if(sent.status===429)return reply(429,{error:"try_later"});
         if(!sent.ok) return reply(503,{error:"unavailable"});
         const payload=await sent.json();
         if(!UUID.test(payload?.user?.id||payload?.id||"")||payload?.access_token||payload?.session) return reply(503,{error:"unavailable"});
-        return reply(202,{ok:true},null,proofCookie(verifier,1800));
+        return reply(202,{ok:true},null,proofCookie(flow,verifier,1800));
       }
       const response=await upstream("/auth/v1/token?grant_type=password",{data:{email,password},method:"POST"});
       if([400,401,403,422].includes(response.status)) return reply(401,{error:"sign_in_required"},["",0]);

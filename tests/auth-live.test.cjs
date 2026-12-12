@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
-const {createHash}=require('node:crypto');
+const {createHash,randomUUID}=require('node:crypto');
 const {createHandler}=require('../api/auth-live.js');
 const host='www.ai-generation.my';
 const env={VERCEL_ENV:'production',AIGEN_LIVE_AUTH:'enabled',AIGEN_LIVE_SIGNUP:'enabled',AIGEN_SUPABASE_URL:'https://qoemvofnhepnxdntdagy.supabase.co',AIGEN_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_NOTREALTESTKEY'};
@@ -22,27 +22,37 @@ test('public activation fails closed if gate, host or project is wrong',async()=
  assert.equal((await invoke(run(block),'status',{headers:{host:'ai-generation.my'}})).statusCode,403);
  assert.equal((await register(run(block,{AIGEN_LIVE_SIGNUP:''}),'new@outlook.test')).statusCode,404);
 });
-test('registration takes arbitrary valid addresses and binds verification to same browser',async()=>{
- const proof=[];
- const h=run((u,o)=>{
-  const uri=new URL(u),body=JSON.parse(o.body);
-  if(uri.pathname.endsWith('/signup')){
-   assert.equal(uri.searchParams.get('redirect_to'),'https://'+host+'/api/auth-confirm');
-   assert.ok(['a@outlook.test','b@school.test'].includes(body.email));
-   assert.equal(body.code_challenge_method,'s256');proof.push(body.code_challenge);
-   return json({id});
+test('two pending registrations in one browser confirm in either order',async()=>{
+ for(const order of [[0,1],[1,0]]) {
+  const flows=[],proof=[],cookies=new Map(),h=run((u,o)=>{
+   const uri=new URL(u),body=JSON.parse(o.body);
+   if(uri.pathname.endsWith('/signup')){
+    const cb=new URL(uri.searchParams.get('redirect_to'));
+    assert.equal(cb.origin,'https://'+host);assert.equal(cb.pathname,'/api/auth-confirm');
+    assert.ok(['a@outlook.test','b@school.test'].includes(body.email));
+    assert.equal(body.code_challenge_method,'s256');flows.push(cb.searchParams.get('flow'));proof.push(body.code_challenge);
+    return json({id});
+   }
+   assert.equal(uri.searchParams.get('grant_type'),'pkce');
+   const i=Number(body.auth_code.at(-1));
+   if(createHash('sha256').update(body.code_verifier).digest('base64url')!==proof[i])return json({},400);
+   return json({user:identity()});
+  });
+  for(const address of ['A@Outlook.test','b@school.test']) {
+   const reg=await register(h,address);assert.equal(reg.statusCode,202);
+   const signed=reg.headers['Set-Cookie'];assert.match(signed,/HttpOnly; SameSite=Lax/);
+   const [first]=signed.split(';');cookies.set(first.split('=')[0],first);
   }
-  assert.equal(uri.searchParams.get('grant_type'),'pkce');
-  assert.equal(createHash('sha256').update(body.code_verifier).digest('base64url'),proof.at(-1));
-  return json({user:identity()});
- });
- for(const email of ['A@Outlook.test','b@school.test']){
-  const reg=await register(h,email);assert.equal(reg.statusCode,202);
-  const challenge=reg.headers['Set-Cookie'];assert.match(challenge,/HttpOnly; SameSite=Lax/);
-  const missing=await invoke(h,'confirm',{query:'&code=pretend-auth-code-12345'});assert.equal(missing.headers.Location,'/login?confirmation=try_again');
-  const done=await invoke(h,'confirm',{headers:{cookie:challenge.split(';')[0],'sec-fetch-site':'cross-site'},query:'&code=pretend-auth-code-12345'});assert.equal(done.headers.Location,'/login?confirmation=done');
+  assert.equal(cookies.size,2);
+  assert.notEqual(flows[0],flows[1]);
+  const confirm=(i,crossed=false)=>invoke(h,'confirm',{headers:{cookie:[...cookies.values()].join('; '),'sec-fetch-site':'cross-site'},query:'&flow='+flows[crossed?1-i:i]+'&code=pretend-auth-code-1234'+i});
+  const wrong=await confirm(0,true);assert.equal(wrong.headers.Location,'/login?confirmation=try_again');assert.equal(wrong.headers['Set-Cookie'],undefined);
+  for(const i of order){
+   const done=await confirm(i);assert.equal(done.headers.Location,'/login?confirmation=done');
+   const removed=done.headers['Set-Cookie'].split('=')[0];assert.ok(removed.endsWith(flows[i]));assert.ok(cookies.delete(removed));
+  }
+  assert.equal(cookies.size,0);
  }
- assert.notEqual(proof[0],proof[1]);
 });
 test('registration rejects missing consent, malformed email, cross-origin requests and unexpected unverified sessions',async()=>{
  assert.equal((await register(run(block),'a@school.test',false)).statusCode,400);
@@ -76,4 +86,52 @@ test('login and register inputs contain no personal or predefined address',()=>{
  assert.equal(js.match(/<input id="email"/g).length,2);
  assert.doesNotMatch(js,/@gmail|@example|AIGEN_PREVIEW_TEST_EMAILS/);
  for(const route of ['login','member','register'])assert.match(readFileSync(require.resolve('../'+route+'.html'),'utf8'),/src="\/auth-live\.js"/);
+});
+
+
+test('workshop endpoints bind Supabase calls to the verified guardian and reject invented eligibility',async()=>{
+ const env={AIGEN_WORKSHOP_RSVP:"enabled"}, cookie="__Host-aigen-session="+token;
+ const member=randomUUID(),seat=randomUUID();
+ const details={member_id:member,name:"Ayu",age:12,day:"2026-12-19",consent:true,rules:true};
+ let record=null, booking=null, cap=false;
+ const h=run((url,options)=>{
+  if(url.endsWith("/user"))return json(identity());
+  assert.equal(options.headers.Authorization,"Bearer "+token);
+  const u=new URL(url),isMember=u.pathname.endsWith("/community_members");
+  if(options.method==="GET"){
+   assert.equal(u.searchParams.get("guardian_user_id"),"eq."+id);
+   return json(isMember?(record?[record]:[]):(booking?[booking]:[]));
+  }
+  assert.equal(options.headers.Prefer,"return=representation");
+  if(options.method==="DELETE"){
+   assert.equal(u.searchParams.get("guardian_user_id"),"eq."+id);
+   assert.equal(u.searchParams.get("id"),"eq."+seat);
+   const saved=booking;booking=null;return json(saved?[saved]:[]);
+  }
+  const payload=JSON.parse(options.body);
+  assert.equal(payload.guardian_user_id,id);
+  if(isMember){
+   assert.equal(payload.rules_version,"community-rules-2026-12-v1");
+   assert.equal(payload.age_at_joining,12);
+   record=payload;return json([record],201);
+  }
+  if(cap)return json({code:"23514",message:"workshop_day_full"},400);
+  booking={id:seat,member_id:member,event_day:details.day};return json([booking],201);
+ },env);
+ const call=(action,body)=>invoke(h,action,{method:"POST",headers:{cookie},body});
+ assert.equal((await invoke(run(block),"workshop")).statusCode,404);
+ assert.equal((await invoke(h,"workshop")).statusCode,401);
+ assert.equal((await call("reserve",{...details,guardian_user_id:id})).statusCode,400);
+ assert.equal((await call("reserve",{...details,rules:false})).statusCode,400);
+ assert.equal((await call("reserve",{...details,age:16})).statusCode,400);
+ cap=true; assert.deepEqual(JSON.parse((await call("reserve",details)).text),{error:"full",membership_saved:true});
+ assert.ok(record);assert.equal(booking,null);
+ cap=false; assert.equal((await call("reserve",details)).statusCode,200);
+ assert.equal(JSON.parse((await call("reserve",details)).text).reservation.already_reserved,true);
+ assert.deepEqual(JSON.parse((await call("cancel",{id:seat})).text),{cancelled:true});
+ assert.ok(record);assert.equal(booking,null);
+ const dash=JSON.parse((await invoke(h,"workshop",{headers:{cookie}})).text).workshop;
+ assert.equal(dash.days[0].remaining,null);
+ assert.equal(dash.profiles[0].student,"Ayu");
+ assert.deepEqual(dash.registrations,[]);
 });
