@@ -8,6 +8,7 @@ const W={
  zh:{title:"AI 游戏创作工作坊",schedule:"12 月 19–20 日 · 上午 10 点至中午 12 点上课 · 下午 2–4 点实作与比赛",intro:"家长或监护人验证自己的邮箱后，可为孩子登记成为会员并预约参加日期。",name:"孩子常用名（只填名字）",band:"年龄组",day:"参加日期",consent:"我是家长或监护人，同意让这名孩子加入社群及参加工作坊。",rules:"我已阅读并同意本次报名适用的社群守则。",submit:"确认入会并预约名额",mine:"我的报名",remaining:"个名额",full:"当天名额已满。",closed:"报名尚未开放。",success:"已确认入会和工作坊名额。",existing:"这名孩子当天已有名额。",failed:"未能预约，请检查资料后再试。",loading:"正在确认剩余名额…",pick:"请选择日期",none:"还没有预约名额。",dates:{"2026-12-19":"12 月 19 日（周六）","2026-12-20":"12 月 20 日（周日）"}},
  ms:{title:"Bengkel Pencipta Permainan AI",schedule:"19–20 Disember · 10 pagi–12 tengah hari kelas · 2–4 petang amali dan pertandingan",intro:"Ibu bapa atau penjaga yang telah mengesahkan akaun boleh mendaftarkan pelajar sebagai ahli dan menempah hari bengkel.",name:"Nama pertama panggilan pelajar",band:"Kumpulan umur",day:"Hari bengkel",consent:"Saya ibu bapa atau penjaga dan bersetuju pelajar ini menyertai komuniti dan bengkel.",rules:"Saya telah membaca dan bersetuju dengan Peraturan Komuniti bagi pendaftaran ini.",submit:"Sahkan keahlian dan tempah tempat",mine:"Pendaftaran saya",remaining:"tempat lagi",full:"Hari ini sudah penuh.",closed:"Pendaftaran belum dibuka.",success:"Keahlian dan tempat disahkan.",existing:"Pelajar ini sudah ada tempat pada hari tersebut.",failed:"Tempat tidak dapat ditempah. Semak butiran dan cuba lagi.",loading:"Menyemak kekosongan…",pick:"Pilih hari",none:"Tiada tempahan lagi.",dates:{"2026-12-19":"Sabtu, 19 Disember","2026-12-20":"Ahad, 20 Disember"}}
 };
+const FAMILIES={en:{choose:"Choose a saved student or add another",another:"Add another student",match:"A saved student has the same name and age. Add a different child with these details? Choose Cancel to use the saved profile.",reuse:"Select the saved student to check or reuse their registration.",notice:"Membership can be saved even if the day is full. Your seat is confirmed only when it appears under My registrations."},zh:{choose:"请选择已有学员或添加另一名",another:"添加另一名学员",match:"已有同姓名、同年龄的学员。确定要添加另一名孩子？选「取消」可使用已有资料。",reuse:"请选择已有学员，查看或继续预约。",notice:"即使当天已满，会员资料仍可能保存。名额以「我的报名」显示为准。"},ms:{choose:"Pilih pelajar sedia ada atau tambah seorang lagi",another:"Tambah seorang lagi",match:"Ada pelajar dengan nama dan umur yang sama. Tambah seorang lagi? Pilih Batal untuk guna profil sedia ada.",reuse:"Pilih profil sedia ada untuk menyemak atau meneruskan pendaftaran.",notice:"Keahlian boleh disimpan walaupun hari itu penuh. Tempat disahkan hanya apabila tertera dalam Pendaftaran saya."}};
 const W2={
  en:{age:"Age in years",agePick:"Select age (10–15)",student:"Student profile",newStudent:"Add a student",cancel:"Cancel seat",confirmCancel:"Cancel this workshop seat? The student will stay a community member.",cancelled:"Seat cancelled. Membership is unchanged.",wait:"Select a day to check availability.",full:"This day is full. The student’s membership was saved, but no seat was booked.",uncertain:"Membership was saved. The seat is not confirmed; check My registrations before retrying.",separate:"Membership and seat confirmation are separate. A full day does not cancel membership."},
  zh:{age:"年龄（周岁）",agePick:"请选择年龄（10–15 岁）",student:"学员资料",newStudent:"添加学员",cancel:"取消名额",confirmCancel:"确定取消这个名额？孩子仍是社群会员。",cancelled:"名额已取消，会员资格不变。",wait:"请选择日期，提交时会检查名额。",full:"当天已满。会员资料已保存，但未预约到名额。",uncertain:"会员资料已保存。名额尚未确认，请先查看「我的报名」再重试。",separate:"会员登记与名额确认是两步。名额已满不会取消会员资格。"},
@@ -17,7 +18,7 @@ function workshopMessage(scope,text){const e=scope.querySelector("[data-workshop
 async function loadWorkshop(id,notice="",refreshOnly=false){
  const scope=$("[data-workshop]");
  if(!scope||id!==version||!current)return;
- const w=W[lang], d=I[lang], copy=W2[lang];
+ const w=W[lang], d=I[lang], copy=W2[lang], family=FAMILIES[lang];
  try{
   const res=await api("workshop");
   if(id!==version||!scope.isConnected||!current)return;
@@ -30,20 +31,22 @@ async function loadWorkshop(id,notice="",refreshOnly=false){
   const ds=(Array.isArray(state?.days)?state.days:[]).filter(x=>Object.hasOwn(w.dates,x.day)&&x.open===true);
   const ps=Array.isArray(state?.profiles)?state.profiles:[];
   scope.hidden=false;
-  scope.innerHTML='<h2>'+w.title+'</h2><p>'+w.schedule+'</p><p>'+w.intro+'</p><p>'+copy.separate+'</p><ul data-days></ul><form data-workshop-form hidden><div class="field"><label for="student-profile">'+copy.student+'</label><select id="student-profile" name="profile"></select></div><div class="field" data-new-name><label for="student-name">'+w.name+'</label><input id="student-name" name="name" type="text" maxlength="60" autocomplete="off" required></div><div class="field" data-new-age><label for="student-age">'+copy.age+'</label><select id="student-age" name="age" required></select></div><div class="field"><label for="workshop-day">'+w.day+'</label><select id="workshop-day" name="day" required></select></div><div class="field"><label><input name="consent" type="checkbox" required> '+w.consent+'</label></div><div class="field"><label><input name="rules" type="checkbox" required> '+w.rules+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><button type="submit" class="btn">'+w.submit+'</button></form><p data-workshop-status role="status" aria-live="polite"></p><h3>'+w.mine+'</h3><ul data-reservations></ul>';
+  scope.innerHTML='<h2>'+w.title+'</h2><p>'+w.schedule+'</p><p>'+w.intro+'</p><p>'+copy.separate+'</p><ul data-days></ul><form data-workshop-form hidden><div class="field"><label for="student-profile">'+copy.student+'</label><select id="student-profile" name="profile" required></select></div><div class="field" data-new-name><label for="student-name">'+w.name+'</label><input id="student-name" name="name" type="text" maxlength="60" autocomplete="off" required></div><div class="field" data-new-age><label for="student-age">'+copy.age+'</label><select id="student-age" name="age" required></select></div><div class="field"><label for="workshop-day">'+w.day+'</label><select id="workshop-day" name="day" required></select></div><div class="field"><label><input name="consent" type="checkbox" required> '+w.consent+'</label></div><div class="field"><label><input name="rules" type="checkbox" required> '+w.rules+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><p class="small">'+family.notice+'</p><button type="submit" class="btn">'+w.submit+'</button></form><p data-workshop-status role="status" aria-live="polite"></p><h3>'+w.mine+'</h3><ul data-reservations></ul>';
   const form=scope.querySelector("form"),days=scope.querySelector("[data-days]"),bookings=scope.querySelector("[data-reservations]");
   const add=(dest,value,label)=>{const o=document.createElement("option");o.value=value;o.textContent=label;dest.append(o);};
   add(form.elements.day,"",w.pick);
-  add(form.elements.profile,"",copy.newStudent);
   add(form.elements.age,"",copy.agePick);
   for(const age of [10,11,12,13,14,15])add(form.elements.age,String(age),String(age));
+  if(ps.length)add(form.elements.profile,"",family.choose);
   for(const profile of ps)if(typeof profile.id==="string"&&typeof profile.student==="string")add(form.elements.profile,profile.id,profile.student+" ("+profile.age+")");
+  add(form.elements.profile,"new",ps.length?family.another:copy.newStudent);
   let pendingProfile=null;
-  form.elements.profile.addEventListener("change",()=>{
-    const newStudent=!form.elements.profile.value;
-    for(const key of ["name","age"]){const input=form.elements[key];input.disabled=!newStudent;input.closest(".field").hidden=!newStudent;}
+  const updateProfile=()=>{
+    const newStudent=form.elements.profile.value==="new";
+    for(const key of ["name","age"]){const input=form.elements[key];input.disabled=!newStudent;const field=input.parentElement;field.hidden=!newStudent;field.classList.toggle("field",newStudent);}
     pendingProfile=null;
-  });
+  };
+  updateProfile();form.elements.profile.addEventListener("change",updateProfile);
   for(const key of ["name","age"])form.elements[key].addEventListener("input",()=>{pendingProfile=null;});
   for(const day of ds){
    const item=document.createElement("li");item.textContent=w.dates[day.day];days.append(item);
@@ -69,11 +72,18 @@ async function loadWorkshop(id,notice="",refreshOnly=false){
    if(button.disabled||!form.reportValidity()||!current)return;
    button.disabled=true;workshopMessage(scope,w.loading);
    try{
-    const existing=form.elements.profile.value;
+    const selected=form.elements.profile.value;
+    const existing=selected==="new"?"":selected;
+    if(!selected)return;
     const payload={member_id:existing||(pendingProfile??=crypto.randomUUID()),day:form.elements.day.value,consent:form.elements.consent.checked,rules:form.elements.rules.checked};
     if(!existing){payload.name=form.elements.name.value;payload.age=Number(form.elements.age.value);}
-    const sent=await api("reserve",payload);
-    const body=await sent.json();if(!form.isConnected||!current)return;
+    let sent=await api("reserve",payload);
+    let body=await sent.json();if(!form.isConnected||!current)return;
+    if(body.error==="existing_student_match"){
+     if(!window.confirm(family.match)){await loadWorkshop(version,family.reuse);return;}
+     sent=await api("reserve",{...payload,different_student:true});
+     body=await sent.json();if(!form.isConnected||!current)return;
+    }
     if(sent.ok&&body.reservation)await loadWorkshop(version,body.reservation.already_reserved?w.existing:w.success);
     else if(body.error==="full"||body.membership_saved)await loadWorkshop(version,body.error==="full"?copy.full:copy.uncertain);
     else workshopMessage(scope,w.failed);

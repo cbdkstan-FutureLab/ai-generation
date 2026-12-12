@@ -91,14 +91,44 @@ test("mobile member page can reserve a real local DB seat, show own outcome, and
   await page.getByText("Membership and seat confirmed.").waitFor();
   await page.getByText("Ayu · Saturday, 19 December").waitFor();
   assert.equal(await page.getByText("seats left",{exact:false}).count(),0);
-  await page.locator("#language").selectOption("zh");
-  await page.getByText("Ayu · 12 月 19 日（周六）").waitFor();
-  await page.locator("#language").selectOption("ms");
-  await page.getByText("Ayu · Sabtu, 19 Disember").waitFor();
+  await page.reload();
+  await page.getByText("Ayu · Saturday, 19 December",{exact:false}).waitFor();
+  assert.equal(await page.locator("#student-profile").inputValue(),"");
+  assert.equal(await page.locator("#student-name").isVisible(),false);
+  const savedProfile=await page.locator('#student-profile option').filter({hasText:"Ayu (12)"}).getAttribute("value");
+  async function reserveWithProfile(which) {
+   await page.locator("#student-profile").selectOption(which);
+   if(which==="new"){
+    await page.locator("#student-name").fill("Ayu");
+    await page.locator("#student-age").selectOption("12");
+   }
+   await page.locator("#workshop-day").selectOption("2026-12-19");
+   await page.locator('input[name="consent"]').check();
+   await page.locator('input[name="rules"]').check();
+   await page.getByRole("button",{name:"Confirm membership and reserve a seat"}).click();
+  }
+  await reserveWithProfile(savedProfile);
+  await page.getByText("This student already has a seat for this day.").waitFor();
+  assert.equal(await page.locator("[data-reservations] li").count(),1);
+  let matchText;
+  page.once("dialog",dialog=>{matchText=dialog.message();return dialog.dismiss();});
+  await reserveWithProfile("new");
+  await page.getByText("Select the saved student to check or reuse their registration.").waitFor();
+  assert.match(matchText,/A saved student has the same name and age/);
+  assert.equal(await page.locator("[data-reservations] li").count(),1);
   page.once("dialog",dialog=>dialog.accept());
-  await page.getByRole("button",{name:"Batalkan tempat"}).click();
+  await reserveWithProfile("new");
+  await page.getByText("Membership and seat confirmed.").waitFor();
+  assert.equal(await page.locator("[data-reservations] li").count(),2);
+  await page.locator("#language").selectOption("zh");
+  await page.getByText("Ayu · 12 月 19 日（周六）",{exact:false}).first().waitFor();
+  await page.locator("#language").selectOption("ms");
+  await page.getByText("Ayu · Sabtu, 19 Disember",{exact:false}).first().waitFor();
+  page.once("dialog",dialog=>dialog.accept());
+  await page.getByRole("button",{name:"Batalkan tempat"}).first().click();
   await page.getByText("Tempat telah dibatalkan. Keahlian tidak berubah.").waitFor();
-  await page.locator("#student-profile").getByText("Ayu (12)",{exact:true}).waitFor({state:"attached"});
+  assert.equal(await page.locator("[data-reservations] li").count(),1);
+  assert.equal(await page.locator('#student-profile option').filter({hasText:"Ayu (12)"}).count(),2);
   await page.getByRole("button",{name:"Log keluar"}).click();
   await page.waitForURL(base+"/login");
   await page.goto(base+"/member");
