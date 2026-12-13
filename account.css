@@ -79,3 +79,11 @@ body[data-page="register"] [data-signup] button[type=submit]{width:100%;margin-b
  .family-fields .child-row{gap:8px;grid-template-columns:minmax(0,1fr) 77px}
  .profile-dialog .profile-controls a{margin-top:3px}
 }
+
+.registration-final{padding:11px 13px;background:#fff7d8;border-inline-start:3px solid #d7a438;border-radius:6px;font-size:.92rem;line-height:1.5;color:#534317}
+.profile-dialog .enroll-child{margin:15px 0 4px}
+.member-record{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);font-size:.93rem;line-height:1.45;margin:15px 0}
+.member-record dt,.member-record dd{padding:9px 0;border-bottom:1px solid #dce6de;margin:0;overflow-wrap:anywhere}
+.member-record dt{color:#4e685e;padding-inline-end:8px}
+.member-record dd{font-weight:640;color:#193e32}
+@media(max-width:380px){.member-record{grid-template-columns:minmax(0,1fr)}.member-record dt{border:0;padding-bottom:0}.member-record dd{padding-top:3px}}

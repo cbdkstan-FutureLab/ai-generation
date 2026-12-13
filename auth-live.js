@@ -138,6 +138,13 @@ function view(previous=null,household=null){
     const state=r.ok?await r.json():null;
     if(!button.isConnected)return;
     if(!state||(page==="register"&&!state.signup)){status("down");return;}
+    if(page==="register"){
+      const session=await api("home");
+      if(!button.isConnected)return;
+      if(!session.ok){status("down");return;}
+      const {member}=await session.json();
+      if(member){location.replace("/?setup=1");return;}
+    }
     button.disabled=false;
   }).catch(()=>{if(button.isConnected)status("down");});
  }

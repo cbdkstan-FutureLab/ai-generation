@@ -57,7 +57,7 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
     const action=uri.searchParams.get("action");
     const callback=action==="confirm";
     if(headers["sec-fetch-site"]&&!["same-origin","none"].includes(headers["sec-fetch-site"])&&!callback) return reply(403,{error:"not_allowed"});
-    const methods={status:"GET",login:"POST",session:"GET",home:"GET",profile:"POST",logout:"POST",signup:"POST",confirm:"GET",workshop:"GET",reserve:"POST",cancel:"POST"};
+    const methods={status:"GET",login:"POST",session:"GET",home:"GET",profile:"POST",children:"POST",logout:"POST",signup:"POST",confirm:"GET",workshop:"GET",reserve:"POST",cancel:"POST"};
     if(!Object.hasOwn(methods,action)||(!callback&&uri.searchParams.size!==1)) return reply(404,{error:"not_found"});
     if(req.method!==methods[action]) {
       res.setHeader("Allow",methods[action]); return reply(405,{error:"not_allowed"});
@@ -105,22 +105,30 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
       if(!result.ok)throw new Error("family_unavailable");
       return result.json();
     }
+    async function clearPending(token) {
+      await upstream("/auth/v1/user",{method:"PUT",token,data:{data:{pending_profile:null,family_draft_key:null}}}).catch(()=>{});
+    }
     async function importProfile(user,token) {
       if(!user.pending)return {};
       const parent=user.pending.account_type==="parent";
       const draft=parent?drafts.open(headers.cookie,user.draftKey,user.email):null;
+      // A pending Auth draft must never be able to replace a finished profile.
+      if(await readProfile(user,token,true)){
+        await clearPending(token);
+        return {imported:!!draft};
+      }
+      // Do not finalize an incomplete parent if the encrypted child draft expired.
+      if(parent&&!draft)return {setup:true};
       if(draft){
         const result=await parentSave(token,user.pending,draft,"import");
         if(!["saved","existing"].includes(result))throw new Error("family_unavailable");
       }else{
-        // Different browser / expired draft: keep the adult profile and ask for
-        // the children's details again. Never fabricate consent or a child record.
         const inserted=await upstream(table+"?on_conflict=user_id",{token,method:"POST",
           data:{user_id:user.id,...user.pending},prefer:"resolution=ignore-duplicates,return=minimal"});
         if(!inserted.ok)throw new Error("profile_unavailable");
       }
-      await upstream("/auth/v1/user",{method:"PUT",token,data:{data:{pending_profile:null,family_draft_key:null}}}).catch(()=>{});
-      return {imported:!!draft,setup:parent&&!draft};
+      await clearPending(token);
+      return {imported:!!draft};
     }
     const saved=readToken(headers.cookie);
     try {
@@ -153,36 +161,61 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
         const row=await readProfile(user,saved,action==="home");
         if(action==="home")return reply(200,{member:{name:row?.full_name||""}});
         const children=await readFamily(user,saved);
-        return reply(200,{member:{email:user.email,profile:row,registeredAt:user.registeredAt,children}});
+        return reply(200,{member:{email:user.email,profile:row,registeredAt:user.registeredAt,children,
+          pending:row?null:user.pending}});
       }
-      const limit=action==="profile"||action==="signup"?8192:2048;
+      const limit=["profile","children","signup"].includes(action)?8192:2048;
       if(Number(headers["content-length"])>limit) return reply(413,{error:"invalid_request"});
       let body=req.body;
       if(typeof body==="string"&&Buffer.byteLength(body)<=limit) {try{body=JSON.parse(body);}catch{body=null;}}
+      if(action==="children") {
+        const user=saved?await member(saved):null;
+        if(!user)return reply(401,{error:"sign_in_required"},["",0]);
+        if(address(body?.email)!==user.email)return reply(409,{error:"account_changed"});
+        if(Object.keys(body).sort().join(",")!=="email,family")return reply(400,{error:"invalid_family"});
+        const family=profiles.family(body.family,true);
+        if(!family)return reply(400,{error:"invalid_family"});
+        const parent=await readProfile(user,saved);
+        if(parent?.account_type!=="parent")return reply(403,{error:"parent_required"});
+        const current=await readFamily(user,saved);
+        if(current.length!==family.seen)return reply(409,{error:"account_changed"});
+        const key=s=>s.normalize("NFKC").toLowerCase().trim().replace(/ +/g," ");
+        const duplicate=family.children.some(c=>current.some(m=>key(m.student_name)===key(c.name)&&
+          [m.age_at_joining,m.estimated_age].includes(c.age)));
+        if(duplicate)return reply(409,{error:"child_registered"});
+        // Never pass adult fields or existing child IDs to an append transaction.
+        const outcome=await parentSave(saved,{},family,"append");
+        if(outcome==="stale")return reply(409,{error:"account_changed"});
+        if(outcome!=="saved")return reply(400,{error:"invalid_family"});
+        return reply(201,{registered:family.children.length});
+      }
       if(action==="profile") {
         const user=saved?await member(saved):null;
         if(!user)return reply(401,{error:"sign_in_required"},["",0]);
         // The email is only a stale-tab check. The owner comes from Supabase Auth.
         if(address(body?.email)!==user.email)return reply(409,{error:"account_changed"});
+        // Creation only. Reject stale tabs, old edit requests and repeat submissions.
+        if(body?.editing===true||await readProfile(user,saved,true))
+          return reply(409,{error:"profile_locked"});
         const profile=profiles.normalize(body?.profile);
-        if(!profile||Object.keys(body).sort().join(",")!==(profile.account_type==="parent"?"editing,email,family,profile":"editing,email,profile")||typeof body.editing!=="boolean")
+        const keys=Object.keys(body||{}).filter(key=>key!=="editing").sort().join(",");
+        if(!profile||keys!==(profile.account_type==="parent"?"email,family,profile":"email,profile")||
+           (Object.hasOwn(body,"editing")&&body.editing!==false))
           return reply(400,{error:"invalid_profile"});
         if(profile.account_type==="parent"){
           const family=profiles.family(body.family);
           if(!family)return reply(400,{error:"invalid_family"});
-          const outcome=await parentSave(saved,profile,family,body.editing?"edit":"create");
-          if(outcome==="stale")return reply(409,{error:"account_changed"});
+          const outcome=await parentSave(saved,profile,family,"create");
+          if(outcome==="stale")return reply(409,{error:"profile_locked"});
           if(outcome!=="saved")return reply(400,{error:"invalid_family"});
-          return reply(200,{name:profile.full_name});
+        }else{
+          const result=await upstream(table,{method:"POST",token:saved,prefer:"return=minimal",
+            data:{user_id:user.id,...profile}});
+          if(result.status===409)return reply(409,{error:"profile_locked"});
+          if(!result.ok)return reply(503,{error:"profile_unavailable"});
         }
-        const edit=body.editing,columns="select="+profiles.keys.join(",");
-        const result=await upstream(edit?ownerPath(user)+"&"+columns:table+"?"+columns,
-          {method:edit?"PATCH":"POST",token:saved,prefer:"return=representation",data:edit?profile:{user_id:user.id,...profile}});
-        if(result.status===409)return reply(409,{error:"account_changed"});
-        if(!result.ok)return reply(503,{error:"profile_unavailable"});
-        const row=profiles.normalize((await result.json())[0]);
-        if(!row)return reply(409,{error:"account_changed"});
-        return reply(200,{name:row.full_name});
+        if(user.pending)await clearPending(saved);
+        return reply(200,{name:profile.full_name},null,user.draftKey?drafts.clear:null);
       }
       if(["workshop","reserve","cancel"].includes(action)) {
         if(!c.workshop) return reply(404,{error:"unavailable"});

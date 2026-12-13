@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const ages=["18-24","25-34","35-44","45-54","55-64","65+"];
-  const genders=["female","male","other","undisclosed"];
+  const genders=["male","female"];
   const keys=["account_type","age_group","area","full_name","gender","mobile"];
   function normalize(input) {
     if(!input || typeof input!=="object" || Array.isArray(input) ||
@@ -19,14 +19,11 @@
     if(input.mobile.length>26||!/^\+?[0-9]{7,15}$/.test(mobile))return null;
     return {full_name,gender,age_group,area,mobile,account_type};
   }
-  // Only new members appear in children. The count of previously saved members is
-  // checked inside the database transaction, never used as a source of identity.
-  function family(input){
+  // Only new children are accepted. Existing child IDs are never submitted.
+  function family(input,append=false){
     if(!input||Object.keys(input).sort().join(",")!=="children,consent,seen"||
-       !Number.isSafeInteger(input.seen)||input.seen<0||input.seen>100000||
-       typeof input.consent!=="boolean"||!Array.isArray(input.children)||
-       input.children.length>10||input.seen+input.children.length<1||
-       (input.children.length>0&&!input.consent))return null;
+       !Number.isSafeInteger(input.seen)||input.seen<0||input.seen>100000||(!append&&input.seen!==0)||input.consent!==true||!Array.isArray(input.children)||
+       input.children.length<1||input.children.length>10)return null;
     const children=[],used=new Set();
     for(const item of input.children){
       if(!item||Object.keys(item).sort().join(",")!=="age,name"||
