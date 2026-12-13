@@ -95,3 +95,11 @@ html{scroll-padding-top:var(--welcome-offset,0px)}
 [data-signup] .signup-email-error[hidden]{display:none}
 [data-signup] .signup-email-error a{color:#941a13;font-weight:750;text-decoration:underline;white-space:nowrap}
 [data-signup] .signup-email-error a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+/* Keep feedback in the registration form, beside the field or submit button. */
+body[data-page="register"] .trial-note{background:#fff5d6;color:#664408;border-left:4px solid #df9e16}
+[data-signup] #signup-problem,.auth-context [data-signup] [data-result="error"]:not(:empty){margin:8px 0 12px;padding:10px 12px;border-radius:10px;color:#9c2017;background:#fff0ec;font-weight:650;line-height:1.45;font-size:.95rem;overflow-wrap:anywhere}
+[data-signup] [data-problem]{outline:2px solid #b42318;outline-offset:2px}
+.auth-context [data-signup] [data-result="success"]:not(:empty){background:#e3f6e9;color:#12512e;font-weight:650}
+[data-signup] [data-status]:focus{outline-offset:3px}
+[data-signup][aria-busy] button[type=submit]{opacity:.9;cursor:progress}
+[data-signup] button[type=button]{width:100%}

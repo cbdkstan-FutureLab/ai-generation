@@ -248,12 +248,13 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
         if(sent.status===429)return reply(429,{error:"try_later"});
         if(!sent.ok) {
           const failure=await sent.json().catch(()=>({}));
-          if(failure.code==="email_address_not_authorized")return reply(403,{error:"limited_delivery"});
-          if(failure.code==="weak_password")return reply(422,{error:"password_policy"});
-          if(failure.code==="email_address_invalid")return reply(400,{error:"invalid_request"});
+          const codes=[failure?.code,failure?.error_code];
+          if(codes.includes("email_address_not_authorized"))return reply(403,{error:"limited_delivery"});
+          if(codes.includes("weak_password"))return reply(422,{error:"password_policy"});
+          if(codes.includes("email_address_invalid"))return reply(400,{error:"invalid_request"});
           // Only handle a conflict returned by the normal signup request. Never
           // expose an email lookup endpoint or return the owner's profile.
-          if([failure.code,failure.error_code].some(code=>code==="user_already_exists"||code==="email_exists"))
+          if(codes.some(code=>code==="user_already_exists"||code==="email_exists"))
             return reply(409,{error:"email_in_use"});
           return reply(503,{error:"unavailable"});
         }
