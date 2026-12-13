@@ -221,6 +221,8 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
         if(!c.workshop) return reply(404,{error:"unavailable"});
         const guardian=saved?await member(saved):null;
         if(!guardian) return reply(401,{error:"sign_in_required"},["",0]);
+        const profile=await readProfile(guardian,saved);
+        if(profile?.account_type!=="parent")return reply(403,{error:"parent_required"});
         const outcome=await workshopStore({action,id:guardian.id,body,request:(path,opts)=>upstream(path,{...opts,token:saved})});
         return reply(outcome.status,outcome.data);
       }

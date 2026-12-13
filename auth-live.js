@@ -7,6 +7,13 @@ if(!root||!["login","register","member"].includes(page))return;
 if(page==="member"&&location.hash!=="#workshop"){location.replace("/");return;}
 const profileUI=window.accountUI;
 const resumeSetup=page==="login"&&new URLSearchParams(location.search||"").get("setup")==="1";
+const nextView=new URLSearchParams(location.search||"").get("next");
+const returnPath=nextView==="workshop"?"/member#workshop":nextView==="community"?"/community":"/";
+const bookingInfo={
+ en:{title:"Workshop booking",gate:"Sign in with a verified parent account to book 19 or 20 December. New here? Register as a parent first.",parent:"A completed parent account is required for this workshop.",other:"This student has a booking on the other day. Cancel it before switching days.",closed:"Bookings have closed.",again:"Sign in to book",venue:"Gamuda Gardens Experience Gallery · Ages 10–15 · Choose one day only"},
+ zh:{title:"工作坊报名",gate:"请用已验证的家长账号登录，预约 12 月 19 日或 20 日。初次参加请先注册为家长。",parent:"请先以家长身份完成会员登记，再为孩子预约。",other:"这名孩子已经预约了另一天。请先取消原预约，再改选日期。",closed:"报名已结束。",again:"登录后预约",venue:"Gamuda Gardens Experience Gallery · 10–15 岁 · 任选一天"},
+ ms:{title:"Tempahan bengkel",gate:"Log masuk dengan akaun ibu bapa yang disahkan untuk menempah 19 atau 20 Disember. Daftar sebagai ibu bapa jika anda ahli baharu.",parent:"Lengkapkan pendaftaran sebagai ibu bapa untuk membuat tempahan.",other:"Pelajar ini telah menempah hari lain. Batalkan tempahan asal untuk menukar hari.",closed:"Pendaftaran telah ditutup.",again:"Log masuk untuk menempah",venue:"Gamuda Gardens Experience Gallery · Umur 10–15 · Pilih satu hari sahaja"}
+};
 const W={
  en:{title:"AI Game Creator Workshop",schedule:"19–20 December · 10am–12pm lesson · 2pm–4pm practical and competition",intro:"A parent or guardian with a verified account can enroll a student as a community member and reserve their workshop day.",name:"Student’s preferred first name",band:"Age group",day:"Workshop day",consent:"I’m the parent or guardian and consent to this student joining the community and attending the workshop.",rules:"I’ve read and accept the Community Rules for this registration.",submit:"Confirm membership and reserve a seat",mine:"My registrations",remaining:"seats left",full:"This day is full.",closed:"Registration is not open yet.",success:"Membership and seat confirmed.",existing:"This student already has a seat for this day.",failed:"Could not reserve the seat. Check the details and try again.",loading:"Checking available places…",pick:"Select a day",none:"No seats reserved yet.",dates:{"2026-12-19":"Saturday, 19 December","2026-12-20":"Sunday, 20 December"}},
  zh:{title:"AI 游戏创作工作坊",schedule:"12 月 19–20 日 · 上午 10 点至中午 12 点上课 · 下午 2–4 点实作与比赛",intro:"家长或监护人验证自己的邮箱后，可为孩子登记成为会员并预约参加日期。",name:"孩子常用名（只填名字）",band:"年龄组",day:"参加日期",consent:"我是家长或监护人，同意让这名孩子加入社群及参加工作坊。",rules:"我已阅读并同意本次报名适用的社群守则。",submit:"确认入会并预约名额",mine:"我的报名",remaining:"个名额",full:"当天名额已满。",closed:"报名尚未开放。",success:"已确认入会和工作坊名额。",existing:"这名孩子当天已有名额。",failed:"未能预约，请检查资料后再试。",loading:"正在确认剩余名额…",pick:"请选择日期",none:"还没有预约名额。",dates:{"2026-12-19":"12 月 19 日（周六）","2026-12-20":"12 月 20 日（周日）"}},
@@ -26,18 +33,24 @@ async function loadWorkshop(id,notice="",refreshOnly=false){
  try{
   const res=await api("workshop");
   if(id!==version||!scope.isConnected||!current)return;
+  if(res.status===403){
+   scope.hidden=false;scope.innerHTML='<p>'+bookingInfo[lang].parent+'</p><a href="/?setup=1">'+I[lang].member+'</a>';return;
+  }
+  if(res.status===401){showPrivate(null);status("unsigned");return;}
   if(res.status===404){scope.hidden=true;scope.replaceChildren();return;}
   if(!res.ok)throw new Error();
   const state=(await res.json()).workshop;
   if(id!==version||!current)return;
-  if(refreshOnly&&scope.querySelector("form")?.matches(":focus-within"))return;
+  if(refreshOnly&&scope.querySelector("form")&&(scope.matches(":focus-within")||scope.dataset.changed==="true"))return;
+  scope.dataset.changed="false";
   const rs=Array.isArray(state?.registrations)?state.registrations:[];
   const ds=(Array.isArray(state?.days)?state.days:[]).filter(x=>Object.hasOwn(w.dates,x.day)&&x.open===true);
   const ps=Array.isArray(state?.profiles)?state.profiles:[];
   scope.hidden=false;
   const notes=window.gameWorkshopNotes(lang);
-  scope.innerHTML='<h2>'+w.title+'</h2><strong>'+notes.challenge+'</strong><p>'+w.schedule+'</p>'+notes.prizes+notes.checklist+'<p>'+w.intro+'</p><p>'+copy.separate+'</p><ul data-days></ul><form data-workshop-form hidden><div class="field"><label for="student-profile">'+copy.student+'</label><select id="student-profile" name="profile" required></select></div><div class="field" data-new-name><label for="student-name">'+w.name+'</label><input id="student-name" name="name" type="text" maxlength="60" autocomplete="off" required></div><div class="field" data-new-age><label for="student-age">'+copy.age+'</label><select id="student-age" name="age" required></select></div><div class="field"><label for="workshop-day">'+w.day+'</label><select id="workshop-day" name="day" required></select></div><div class="field"><label><input name="consent" type="checkbox" required> '+w.consent+'</label></div><div class="field"><label><input name="rules" type="checkbox" required> '+w.rules+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><p class="small">'+family.notice+'</p><button type="submit" class="btn">'+w.submit+'</button></form><p data-workshop-status role="status" aria-live="polite"></p><h3>'+w.mine+'</h3><ul data-reservations></ul>';
+  scope.innerHTML='<h2>'+w.title+'</h2><strong>'+notes.challenge+'</strong><p>'+w.schedule+'</p>'+'<p>'+bookingInfo[lang].venue+'</p>'+notes.checklist+'<p>'+w.intro+'</p><p>'+copy.separate+'</p><ul data-days></ul><form data-workshop-form hidden><div class="field"><label for="student-profile">'+copy.student+'</label><select id="student-profile" name="profile" required></select></div><div class="field" data-new-name><label for="student-name">'+w.name+'</label><input id="student-name" name="name" type="text" maxlength="60" autocomplete="off" required></div><div class="field" data-new-age><label for="student-age">'+copy.age+'</label><select id="student-age" name="age" required></select></div><div class="field"><label for="workshop-day">'+w.day+'</label><select id="workshop-day" name="day" required></select></div><div class="field"><label><input name="consent" type="checkbox" required> '+w.consent+'</label></div><div class="field"><label><input name="rules" type="checkbox" required> '+w.rules+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><p class="small">'+family.notice+'</p><button type="submit" class="btn">'+w.submit+'</button></form><p data-workshop-status role="status" aria-live="polite"></p><h3>'+w.mine+'</h3><ul data-reservations></ul>'+notes.prizes;
   const form=scope.querySelector("form"),days=scope.querySelector("[data-days]"),bookings=scope.querySelector("[data-reservations]");
+  form.addEventListener("input",()=>{scope.dataset.changed="true";});
   const add=(dest,value,label)=>{const o=document.createElement("option");o.value=value;o.textContent=label;dest.append(o);};
   add(form.elements.day,"",w.pick);
   add(form.elements.age,"",copy.agePick);
@@ -71,7 +84,9 @@ async function loadWorkshop(id,notice="",refreshOnly=false){
    li.append(button);bookings.append(li);
   }
   if(!bookings.children.length){const li=document.createElement("li");li.textContent=w.none;bookings.append(li);}
-  workshopMessage(scope,notice||copy.wait);
+  const feedback=scope.querySelector("[data-workshop-status]");
+  workshopMessage(scope,notice||(ds.length?copy.wait:bookingInfo[lang].closed));
+  if(notice){feedback.tabIndex=-1;feedback.focus();}
   form.addEventListener("submit",async event=>{
    event.preventDefault();const button=form.querySelector("button");
    if(button.disabled||!form.reportValidity()||!current)return;
@@ -90,6 +105,9 @@ async function loadWorkshop(id,notice="",refreshOnly=false){
      body=await sent.json();if(!form.isConnected||!current)return;
     }
     if(sent.ok&&body.reservation)await loadWorkshop(version,body.reservation.already_reserved?w.existing:w.success);
+    else if(sent.status===401){showPrivate(null);status("unsigned");}
+    else if(body.error==="other_day")await loadWorkshop(version,bookingInfo[lang].other);
+    else if(body.error==="closed")await loadWorkshop(version,bookingInfo[lang].closed);
     else if(body.error==="full"||body.membership_saved)await loadWorkshop(version,body.error==="full"?copy.full:copy.uncertain);
     else workshopMessage(scope,w.failed);
    }catch{if(form.isConnected)workshopMessage(scope,w.failed);}finally{button.disabled=false;}
@@ -211,14 +229,14 @@ const gardenAlt={
  ms:"Seorang anak dan ibunya menggunakan sensor untuk mengukur kelembapan tanah dalam pasu."
 };
 function view(previous=null,household=null){
- const d=I[lang],title=d[page];
+ const d=I[lang],title=page==="member"?bookingInfo[lang].title:d[page];
  document.documentElement.lang=d.locale;document.title=title+" · AI Generation Community";
  const links='<a href="/">'+d.home+'</a> <a href="/rules">'+d.rules+'</a> <a href="/privacy">'+d.privacy+'</a>';
- const login='<a class="btn alt" href="/login">'+d.login+'</a>';
- let body='<h1>'+title+'</h1>'+(page==="register"?'<p class="profile-resume"><a href="/?setup=1">'+profileUI.text[lang].resume+' →</a></p><p class="trial-note">'+signupCopy[lang].trial+'</p>':page==="login"?'<p>'+(resumeSetup?profileUI.text[lang].continueSetup:d.gate)+'</p>':'');
+ const login=page==="member"?'<p>'+bookingInfo[lang].gate+'</p><a class="btn" href="/login?next=workshop">'+bookingInfo[lang].again+'</a> <a href="/register">'+d.register+'</a>':'<a class="btn alt" href="/login">'+d.login+'</a>';
+ let body='<h1>'+title+'</h1>'+(page==="register"?'<p class="profile-resume"><a href="/?setup=1">'+profileUI.text[lang].resume+' →</a></p><p class="trial-note">'+signupCopy[lang].trial+'</p>':page==="login"?'<p>'+(resumeSetup?profileUI.text[lang].continueSetup:nextView==="workshop"?bookingInfo[lang].gate:d.gate)+'</p>':'');
  if(page==="login")body+='<form data-login method="post" action="/api/auth-live?action=login"><div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" maxlength="72" autocomplete="current-password" required></div><button class="btn" type="submit" disabled>'+d.submit+'</button></form><p class="small"><a href="/register">'+d.register+'</a></p>';
  if(page==="register")body+='<form data-signup method="post" action="/api/auth-live?action=signup">'+profileUI.fields(lang)+'<div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required><div class="signup-email-error" id="signup-email-error" role="alert" hidden><span>'+emailConflict[lang]+'</span> <a href="/login">'+d.login+' →</a></div></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="pw-hint" required><small id="pw-hint">'+d.hint+'</small></div><div class="field"><label><input id="accept" type="checkbox" required> '+d.consent+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><button class="btn" type="submit" disabled>'+d.create+'</button></form>'+login;
- if(page==="member")body+='<div data-private hidden><h2>'+d.label+'</h2><p><strong data-alias></strong></p><p>'+d.welcome+'</p><p><a href="/#ai-game-creator-workshop">'+d.events+'</a></p><section data-workshop hidden></section><button class="btn alt" type="button" data-exit>'+d.leave+'</button></div><span data-sign-in>'+login+'</span>';
+ if(page==="member")body+='<div data-private hidden><p><strong data-alias></strong></p><p><a href="/#ai-game-creator-workshop">'+d.events+'</a></p><section data-workshop hidden></section><button class="btn alt" type="button" data-exit>'+d.leave+'</button></div><span data-sign-in>'+login+'</span>';
  root.innerHTML='<header class="mast"><div class="wrap bar"><a class="brand" href="/">AI Generation Community</a><nav aria-label="AI Generation Community">'+links+'<label><select id="language" class="language" aria-label="English / 中文 / Bahasa Malaysia"><option value="en">EN</option><option value="zh">中文</option><option value="ms">BM</option></select></label></nav></div></header><main class="formpage"><section class="wrap '+(page!=="member"?"form-layout":"")+'">'+(page!=="member"?'<aside class="form-art"><img src="/family-smart-garden.webp" alt="'+gardenAlt[lang]+'" width="1024" height="1536" fetchpriority="high"></aside>':"")+'<article class="card">'+body+'<p class="small" role="status" aria-live="polite" data-status></p></article></section></main>';
  $("#language").value=lang;
  $("#language").addEventListener("change",event=>{if(!Object.hasOwn(I,event.target.value))return;
@@ -319,7 +337,7 @@ async function signIn(ev){
      form.reset();status("checkMail");return;
    }
    const answer=await r.json();
-   location.replace(answer.setup?"/?setup=family":resumeSetup?"/?setup=1":"/");return;}
+   location.replace(answer.setup?"/?setup=family":resumeSetup?"/?setup=1":returnPath);return;}
    if(page==="register"){
       const data=await r.json().catch(()=>({}));
       if(r.status===409&&data.error==="email_in_use"){
