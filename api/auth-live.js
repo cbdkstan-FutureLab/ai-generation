@@ -251,7 +251,10 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
           if(failure.code==="email_address_not_authorized")return reply(403,{error:"limited_delivery"});
           if(failure.code==="weak_password")return reply(422,{error:"password_policy"});
           if(failure.code==="email_address_invalid")return reply(400,{error:"invalid_request"});
-          if(failure.code==="user_already_exists")return reply(202,{ok:true});
+          // Only handle a conflict returned by the normal signup request. Never
+          // expose an email lookup endpoint or return the owner's profile.
+          if([failure.code,failure.error_code].some(code=>code==="user_already_exists"||code==="email_exists"))
+            return reply(409,{error:"email_in_use"});
           return reply(503,{error:"unavailable"});
         }
         const payload=await sent.json();
@@ -261,6 +264,11 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
             return reply(200,{ok:true,sign_in:true},null,draft?.cookie);
           return reply(503,{error:"unavailable"});
         }
+        // With confirmation enabled Auth may return a masked signup response.
+        // A missing identities property by itself does not establish a conflict.
+        const account=payload.user??payload;
+        if(Array.isArray(account.identities)&&account.identities.length===0)
+          return reply(409,{error:"email_in_use"});
         const proof=proofCookie(flow,verifier,1800);
         return reply(202,{ok:true},null,draft?[proof,draft.cookie]:proof);
       }

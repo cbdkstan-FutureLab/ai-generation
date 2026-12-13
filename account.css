@@ -87,3 +87,10 @@ body[data-page="register"] [data-signup] button[type=submit]{width:100%;margin-b
 .member-record dt{color:#4e685e;padding-inline-end:8px}
 .member-record dd{font-weight:640;color:#193e32}
 @media(max-width:380px){.member-record{grid-template-columns:minmax(0,1fr)}.member-record dt{border:0;padding-bottom:0}.member-record dd{padding-top:3px}}
+
+/* Attach duplicate-email feedback to the field on narrow and wide layouts. */
+[data-signup] #email[aria-invalid="true"]{border:2px solid #b42318;background:#fff8f7;outline-color:#b42318}
+[data-signup] .signup-email-error{color:#ad1915;background:#fff1ef;padding:10px 12px;border-radius:10px;line-height:1.5;font-size:.94rem;font-weight:650;overflow-wrap:anywhere}
+[data-signup] .signup-email-error[hidden]{display:none}
+[data-signup] .signup-email-error a{color:#941a13;font-weight:750;text-decoration:underline;white-space:nowrap}
+[data-signup] .signup-email-error a:focus-visible{outline:2px solid currentColor;outline-offset:2px}

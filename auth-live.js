@@ -103,6 +103,29 @@ try{const saved=localStorage.getItem("agc-language");if(Object.hasOwn(I,saved))l
 const $=s=>root.querySelector(s);
 const status=(key)=>{const e=$("[data-status]");if(e)e.textContent=key?I[lang][key]:"";};
 const api=(action,body)=>fetch("/api/auth-live?action="+action,{method:body?"POST":"GET",credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)});
+const emailConflict={
+ en:"This email address is already in use.",
+ zh:"此邮箱已注册。",
+ ms:"Alamat e-mel ini sudah digunakan."
+};
+function markEmailConflict(input,show,focus=false){
+ const warning=$("#signup-email-error");
+ if(!warning||!input)return;
+ warning.hidden=!show;
+ if(show){
+   input.setAttribute("aria-invalid","true");
+   input.setAttribute("aria-describedby",warning.id);
+   input.setCustomValidity(emailConflict[lang]);
+   if(focus){
+     input.focus({preventScroll:true});
+     input.closest(".field").scrollIntoView({block:"center",behavior:"instant"});
+   }
+ }else{
+   input.removeAttribute("aria-invalid");
+   input.removeAttribute("aria-describedby");
+   input.setCustomValidity("");
+ }
+}
 function view(previous=null,household=null){
  const d=I[lang],title=d[page];
  document.documentElement.lang=d.locale;document.title=title+" · AI Generation Community";
@@ -110,7 +133,7 @@ function view(previous=null,household=null){
  const login='<a class="btn alt" href="/login">'+d.login+'</a>';
  let body='<h1>'+title+'</h1>'+(page==="register"?'<p class="profile-resume"><a href="/?setup=1">'+profileUI.text[lang].resume+' →</a></p><p class="trial-note">'+d.trial+'</p>':page==="login"?'<p>'+(resumeSetup?profileUI.text[lang].continueSetup:d.gate)+'</p>':'');
  if(page==="login")body+='<form data-login method="post" action="/api/auth-live?action=login"><div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" maxlength="72" autocomplete="current-password" required></div><button class="btn" type="submit" disabled>'+d.submit+'</button></form><p class="small"><a href="/register">'+d.register+'</a></p>';
- if(page==="register")body+='<form data-signup method="post" action="/api/auth-live?action=signup">'+profileUI.fields(lang)+'<div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="pw-hint" required><small id="pw-hint">'+d.hint+'</small></div><div class="field"><label><input id="accept" type="checkbox" required> '+d.consent+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><button class="btn" type="submit" disabled>'+d.create+'</button></form>'+login;
+ if(page==="register")body+='<form data-signup method="post" action="/api/auth-live?action=signup">'+profileUI.fields(lang)+'<div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required><div class="signup-email-error" id="signup-email-error" role="alert" hidden><span>'+emailConflict[lang]+'</span> <a href="/login">'+d.login+' →</a></div></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="pw-hint" required><small id="pw-hint">'+d.hint+'</small></div><div class="field"><label><input id="accept" type="checkbox" required> '+d.consent+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><button class="btn" type="submit" disabled>'+d.create+'</button></form>'+login;
  if(page==="member")body+='<div data-private hidden><h2>'+d.label+'</h2><p><strong data-alias></strong></p><p>'+d.welcome+'</p><p><a href="/#ai-game-creator-workshop">'+d.events+'</a></p><section data-workshop hidden></section><button class="btn alt" type="button" data-exit>'+d.leave+'</button></div><span data-sign-in>'+login+'</span>';
  root.innerHTML='<header class="mast"><div class="wrap bar"><a class="brand" href="/">AI Generation Community</a><nav aria-label="AI Generation Community">'+links+'<label><select id="language" class="language" aria-label="English / 中文 / Bahasa Malaysia"><option value="en">EN</option><option value="zh">中文</option><option value="ms">BM</option></select></label></nav></div></header><main class="formpage"><section class="wrap '+(page!=="member"?"form-layout":"")+'">'+(page!=="member"?'<aside class="form-art"><img src="/community-workshop.webp" alt="" width="900" height="520"></aside>':"")+'<article class="card">'+body+'<p class="small" role="status" aria-live="polite" data-status></p></article></section></main>';
  $("#language").value=lang;
@@ -118,8 +141,10 @@ function view(previous=null,household=null){
  const draft=page==="register"?profileUI.values($("[data-signup]")):null;
  const household=page==="register"?$("[data-signup]").familyDraft():null;
  const email=$("#email")?.value||"";
+ const warned=page==="register"&&$("#email").getAttribute("aria-invalid")==="true";
  lang=event.target.value;try{localStorage.setItem("agc-language",lang);}catch{}view(draft,household);
  if($("#email"))$("#email").value=email;
+ if(warned)markEmailConflict($("#email"),true);
  $("#language").focus();if(page==="member"&&!exitPending){showPrivate(null);refresh();}});
  if(page==="login"){
    $("[data-login]").addEventListener("submit",signIn);
@@ -130,6 +155,8 @@ function view(previous=null,household=null){
    const registration=$("[data-signup]");
    if(previous)profileUI.fill(registration,previous);
    window.familyUI.mount(registration,lang,null,household);
+   registration.querySelector("#email").addEventListener("input",event=>markEmailConflict(event.target,false));
+   registration.addEventListener("reset",()=>markEmailConflict($("#email"),false));
    registration.addEventListener("submit",signIn);
  }
  if(page!=="member") {
@@ -181,6 +208,12 @@ async function signIn(ev){
    location.replace(answer.setup?"/?setup=family":resumeSetup?"/?setup=1":"/");return;}
    if(page==="register"){
       const data=await r.json().catch(()=>({}));
+      if(r.status===409&&data.error==="email_in_use"){
+        if(!form.isConnected)return;
+        status(null);
+        if(email.value.trim().toLowerCase()===pair.email.trim().toLowerCase())markEmailConflict(email,true,true);
+        return;
+      }
       if(data.error==="invalid_family"){$("[data-status]").textContent=window.familyUI.labels[lang].invalid;return;}
       if(data.error==="invalid_profile"){$("[data-status]").textContent=profileUI.text[lang].invalid;return;}
       if(data.error==="limited_delivery"){status("restricted");return;}
