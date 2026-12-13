@@ -22,8 +22,18 @@ body[data-page="community"]{background:linear-gradient(#e2f4ff,#f4fbf5 55%,#fff)
 .talk-agree{display:flex;align-items:flex-start;gap:9px;line-height:1.45;font-size:.95rem;cursor:pointer;margin:12px 0}
 .talk-agree input{width:18px;height:18px;flex:none;margin-top:2px;accent-color:#185944}
 .talk-count,.talk-card time{font-size:.9rem;color:#506964}
-.talk-refresh{margin-inline-start:auto}
-.talk-tabs{margin:20px 0 12px}
+.talk-toolbar{justify-content:space-between;gap:12px;margin-bottom:14px}
+.talk-toolbar .talk-write{min-height:44px;padding:10px 19px;background:#185944;color:#fff}
+.talk-toolbar .talk-write:hover{background:#0f4433}
+.talk-hero.talk-member{grid-template-columns:minmax(0,1fr) minmax(145px,30%)}
+.talk-member>div{padding:22px 28px}
+.talk-member h1{font-size:clamp(1.55rem,3.2vw,2.15rem);margin:0 0 6px}
+.talk-member img{height:138px}
+.talk-pending.talk-card{background:#fffcf3;border-color:#e7d49f}
+.talk-pending .talk-state{color:#695019;background:#ffefbe;line-height:1.4}
+.talk-compose,.talk-status,.talk-card{scroll-margin-block-start:calc(var(--welcome-offset,55px) + 12px)}
+.talk-compose .talk-notice{font-size:.9rem;padding:10px 12px}
+.talk-list .talk-card .talk-body{white-space:pre-wrap}
 .talk-status:not(:empty){margin:12px 0;padding:13px;border-radius:12px;background:#e5f6ec;color:#15513e}
 .talk-status.problem{color:#922329;background:#fff0f2}
 .talk-list{display:grid;gap:13px;grid-template-columns:minmax(0,1fr)}
@@ -40,7 +50,13 @@ body[data-page="community"]{background:linear-gradient(#e2f4ff,#f4fbf5 55%,#fff)
  .talk-hero{grid-template-columns:1fr}
  .talk-hero img{display:none}
  .talk-compose{padding:12px}
- .talk-refresh{margin-inline-start:0}
+ .talk-hero.talk-member{grid-template-columns:1fr}
+ .talk-member>div{padding:18px}
+ .talk-member p{font-size:.93rem}
+ .talk-toolbar .talk-write{flex:1}
+ .talk-tabs{gap:6px}
+ .talk-toolbar .talk-button{padding:8px 10px;font-size:.88rem}
+ .talk-toolbar .talk-tabs{width:100%}
  .talk-button{font-size:.92rem;padding:8px 10px}
  .talk-replies .talk-card{padding:11px}
  .talk-compose .btn{min-width:0;padding:10px 14px}
