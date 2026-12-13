@@ -53,9 +53,10 @@ body[data-page="register"] [data-signup] button[type=submit]{width:100%;margin-b
 .profile-choice small{display:block;font-size:.83rem;margin-top:4px;color:#39584b}
 @media(max-width:490px){.profile-type>div{grid-template-columns:1fr}.profile-choice{padding:10px 12px}}
 
-.member-welcome{background:#124536;color:#fff;font-weight:650;font-size:1rem}
+html{scroll-padding-top:var(--welcome-offset,0px)}
+.member-welcome{position:sticky;top:0;z-index:8;background:#124536;color:#fff;font-weight:650;font-size:1rem}
 .member-welcome>.wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:6px;min-height:46px}
-.member-welcome span{overflow-wrap:anywhere;line-height:1.35}
+.member-welcome span{min-width:0;overflow-wrap:anywhere;line-height:1.35}
 .member-welcome bdi{color:#ffe598}
 .welcome-profile{border:1px solid #cee6db77;color:white;background:none;font-size:.86rem;flex:none;border-radius:30px;padding:5px 12px;font-weight:600}
 .welcome-profile:hover,.welcome-profile:focus-visible{background:#ecf7e7;color:#153e30}
