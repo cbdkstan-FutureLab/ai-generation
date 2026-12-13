@@ -147,3 +147,38 @@ body[data-page="home"]{--editorial-font:system-ui,-apple-system,BlinkMacSystemFo
 .auth-context .formpage>.wrap:not(.form-layout){max-width:700px}
 .auth-context .form-art img{min-width:0}
 @media(max-width:600px){.auth-context .mast nav{font-size:.86rem;gap:.55rem .85rem}.auth-context .mast nav a{font-size:.86rem}.auth-context .form-art img{height:clamp(112px,34vw,170px)}.auth-context .form-layout{grid-template-columns:minmax(0,1fr)}.auth-context .wrap{width:calc(100% - 30px)}}
+
+/* Keep the two parents' requirements with the schedule and the prize illustration. */
+.featured-workshop{
+ grid-template-areas:"details poster" "details prizes" "kit kit";
+ row-gap:18px;
+}
+.featured-workshop .workshop-details{grid-area:details}
+.featured-workshop .workshop-poster{grid-area:poster;align-self:end}
+.featured-workshop .workshop-prizes{grid-area:prizes;align-self:start}
+.featured-workshop .workshop-kit{grid-area:kit}
+.workshop-prizes,.workshop-kit{min-width:0;margin:0;overflow-wrap:anywhere;line-height:1.5;color:#31244e;font-size:1rem}
+.workshop-prizes{background:#fffcff;border-radius:15px;overflow:hidden;box-shadow:0 5px 15px #39207116}
+.workshop-prizes img{width:100%;height:auto;display:block}
+.workshop-prizes figcaption{padding:9px 17px 15px}
+.workshop-prizes small{display:block;color:#685981;font-size:.8rem}
+.workshop-prizes strong{display:block;margin:4px 0;font-size:1.12rem;line-height:1.3;color:#382386}
+.workshop-kit{padding:16px 20px;background:#fffdf5;border:1px solid #e8c46e;border-radius:14px;scroll-margin-top:18px}
+.kit-heading{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:11px}
+.kit-heading strong{font-size:1.13rem;line-height:1.25}
+.kit-heading span{border-radius:20px;padding:3px 10px;font-weight:700;color:#553005;background:#ffe199;font-size:.86rem}
+.workshop-kit ol{display:grid;gap:10px 20px;margin:0;padding:0;list-style:none;counter-reset:prep}
+.workshop-kit li{position:relative;padding-left:34px;min-width:0;counter-increment:prep}
+.workshop-kit li::before{content:counter(prep);position:absolute;left:0;top:0;background:#4932a3;color:white;border-radius:50%;width:24px;line-height:24px;text-align:center;font-weight:700;font-size:.88rem}
+.workshop-kit a{font-weight:750;color:#3f289f;text-decoration:underline;text-underline-offset:3px}
+.workshop-kit a:hover,.workshop-kit a:focus-visible{color:#0b5740}
+.kit-guide{margin-top:12px;border-top:1px solid #ecdfbd;padding-top:9px;font-size:.92rem;color:#514361}
+[data-workshop] .workshop-prizes,[data-workshop] .workshop-kit{margin:16px 0}
+@media(min-width:851px){
+ .featured-workshop .workshop-kit ol{grid-template-columns:minmax(0,.85fr) minmax(0,1.7fr)}
+}
+@media(max-width:850px){
+ .featured-workshop{grid-template-areas:"details" "prizes" "kit" "poster";row-gap:15px}
+ .workshop-kit{padding:14px}
+ .workshop-prizes figcaption{padding:9px 14px 14px}
+}
