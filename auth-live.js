@@ -99,7 +99,7 @@ async function loadWorkshop(id,notice="",refreshOnly=false){
  }
 }
 let lang="en",current=null,version=0,timer=0,exitPending=false;
-try{const saved=localStorage.getItem("agc-language");if(Object.hasOwn(I,saved))lang=saved;}catch{}
+lang=window.visitLanguage?.read()||"en";
 const $=s=>root.querySelector(s);
 const status=(key)=>{const e=$("[data-status]");if(e)e.textContent=key?I[lang][key]:"";};
 const api=(action,body)=>fetch("/api/auth-live?action="+action,{method:body?"POST":"GET",credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)});
@@ -142,7 +142,7 @@ function view(previous=null,household=null){
  const household=page==="register"?$("[data-signup]").familyDraft():null;
  const email=$("#email")?.value||"";
  const warned=page==="register"&&$("#email").getAttribute("aria-invalid")==="true";
- lang=event.target.value;try{localStorage.setItem("agc-language",lang);}catch{}view(draft,household);
+ lang=event.target.value;window.visitLanguage?.select(lang);view(draft,household);
  if($("#email"))$("#email").value=email;
  if(warned)markEmailConflict($("#email"),true);
  $("#language").focus();if(page==="member"&&!exitPending){showPrivate(null);refresh();}});
