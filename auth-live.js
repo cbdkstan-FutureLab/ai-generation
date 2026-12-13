@@ -3,6 +3,9 @@ const I={"en":{"locale":"en-MY","home":"Home","rules":"Community Rules","privacy
 const root=document.querySelector("[data-app]"),page=document.body.dataset.page;
 document.body.classList?.add("auth-context");
 if(!root||!["login","register","member"].includes(page))return;
+// Old bookmarks return to the same home as password sign-in. Preserve the gated workshop view.
+if(page==="member"&&location.hash!=="#workshop"){location.replace("/");return;}
+const profileUI=window.accountUI;
 const W={
  en:{title:"AI Game Creator Workshop",schedule:"19–20 December · 10am–12pm lesson · 2pm–4pm practical and competition",intro:"A parent or guardian with a verified account can enroll a student as a community member and reserve their workshop day.",name:"Student’s preferred first name",band:"Age group",day:"Workshop day",consent:"I’m the parent or guardian and consent to this student joining the community and attending the workshop.",rules:"I’ve read and accept the Community Rules for this registration.",submit:"Confirm membership and reserve a seat",mine:"My registrations",remaining:"seats left",full:"This day is full.",closed:"Registration is not open yet.",success:"Membership and seat confirmed.",existing:"This student already has a seat for this day.",failed:"Could not reserve the seat. Check the details and try again.",loading:"Checking available places…",pick:"Select a day",none:"No seats reserved yet.",dates:{"2026-12-19":"Saturday, 19 December","2026-12-20":"Sunday, 20 December"}},
  zh:{title:"AI 游戏创作工作坊",schedule:"12 月 19–20 日 · 上午 10 点至中午 12 点上课 · 下午 2–4 点实作与比赛",intro:"家长或监护人验证自己的邮箱后，可为孩子登记成为会员并预约参加日期。",name:"孩子常用名（只填名字）",band:"年龄组",day:"参加日期",consent:"我是家长或监护人，同意让这名孩子加入社群及参加工作坊。",rules:"我已阅读并同意本次报名适用的社群守则。",submit:"确认入会并预约名额",mine:"我的报名",remaining:"个名额",full:"当天名额已满。",closed:"报名尚未开放。",success:"已确认入会和工作坊名额。",existing:"这名孩子当天已有名额。",failed:"未能预约，请检查资料后再试。",loading:"正在确认剩余名额…",pick:"请选择日期",none:"还没有预约名额。",dates:{"2026-12-19":"12 月 19 日（周六）","2026-12-20":"12 月 20 日（周日）"}},
@@ -98,7 +101,7 @@ let lang="en",current=null,version=0,timer=0,exitPending=false;
 try{const saved=localStorage.getItem("agc-language");if(Object.hasOwn(I,saved))lang=saved;}catch{}
 const $=s=>root.querySelector(s);
 const status=(key)=>{const e=$("[data-status]");if(e)e.textContent=key?I[lang][key]:"";};
-const api=(action,body)=>fetch("/api/auth-live?action="+action,{method:body?"POST":"GET",credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(9000)});
+const api=(action,body)=>fetch("/api/auth-live?action="+action,{method:body?"POST":"GET",credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)});
 function view(){
  const d=I[lang],title=d[page];
  document.documentElement.lang=d.locale;document.title=title+" · AI Generation Community";
@@ -106,11 +109,17 @@ function view(){
  const login='<a class="btn alt" href="/login">'+d.login+'</a>';
  let body='<h1>'+title+'</h1>'+(page==="register"?'<p class="trial-note">'+d.trial+'</p>':page==="login"?'<p>'+d.gate+'</p>':'');
  if(page==="login")body+='<form data-login method="post" action="/api/auth-live?action=login"><div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" maxlength="72" autocomplete="current-password" required></div><button class="btn" type="submit" disabled>'+d.submit+'</button></form><p class="small"><a href="/register">'+d.register+'</a></p>';
- if(page==="register")body+='<form data-signup method="post" action="/api/auth-live?action=signup"><div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="pw-hint" required><small id="pw-hint">'+d.hint+'</small></div><div class="field"><label><input id="accept" type="checkbox" required> '+d.consent+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><button class="btn" type="submit" disabled>'+d.create+'</button></form>'+login;
+ if(page==="register")body+='<form data-signup method="post" action="/api/auth-live?action=signup">'+profileUI.fields(lang)+'<div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="pw-hint" required><small id="pw-hint">'+d.hint+'</small></div><div class="field"><label><input id="accept" type="checkbox" required> '+d.consent+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><button class="btn" type="submit" disabled>'+d.create+'</button></form>'+login;
  if(page==="member")body+='<div data-private hidden><h2>'+d.label+'</h2><p><strong data-alias></strong></p><p>'+d.welcome+'</p><p><a href="/#ai-game-creator-workshop">'+d.events+'</a></p><section data-workshop hidden></section><button class="btn alt" type="button" data-exit>'+d.leave+'</button></div><span data-sign-in>'+login+'</span>';
  root.innerHTML='<header class="mast"><div class="wrap bar"><a class="brand" href="/">AI Generation Community</a><nav aria-label="AI Generation Community">'+links+'<label><select id="language" class="language" aria-label="English / 中文 / Bahasa Malaysia"><option value="en">EN</option><option value="zh">中文</option><option value="ms">BM</option></select></label></nav></div></header><main class="formpage"><section class="wrap '+(page!=="member"?"form-layout":"")+'">'+(page!=="member"?'<aside class="form-art"><img src="/community-workshop.webp" alt="" width="900" height="520"></aside>':"")+'<article class="card">'+body+'<p class="small" role="status" aria-live="polite" data-status></p></article></section></main>';
  $("#language").value=lang;
- $("#language").addEventListener("change",event=>{if(!Object.hasOwn(I,event.target.value))return;lang=event.target.value;try{localStorage.setItem("agc-language",lang);}catch{}view();$("#language").focus();if(page==="member"&&!exitPending){showPrivate(null);refresh();}});
+ $("#language").addEventListener("change",event=>{if(!Object.hasOwn(I,event.target.value))return;
+ const draft=page==="register"?profileUI.values($("[data-signup]")):null;
+ const email=$("#email")?.value||"";
+ lang=event.target.value;try{localStorage.setItem("agc-language",lang);}catch{}view();
+ if(draft)profileUI.fill($("[data-signup]"),draft);
+ if($("#email"))$("#email").value=email;
+ $("#language").focus();if(page==="member"&&!exitPending){showPrivate(null);refresh();}});
  if(page==="login"){
    $("[data-login]").addEventListener("submit",signIn);
    const confirmation=new URLSearchParams(location.search||"").get("confirmation");
@@ -137,17 +146,23 @@ async function signIn(ev){
  const form=ev.currentTarget, email=form.querySelector("#email"), pw=form.querySelector("#password"), submit=form.querySelector("button");
  if(submit.disabled)return;
  const pair={email:email.value,password:pw.value};
- if(page==="register"){pair.accepted=form.querySelector("#accept").checked;if(!pair.accepted)return;}
+ if(page==="register"){
+   pair.accepted=form.querySelector("#accept").checked;
+   if(!pair.accepted)return;
+   pair.profile=profileUI.read(form);
+   if(!pair.profile){$("[data-status]").textContent=profileUI.text[lang].invalid;return;}
+ }
  pw.value="";submit.disabled=true;status("pending");
  try{
    const r=await api(page==="register"?"signup":"login",pair);
    if(r.ok){if(page==="register"){
      const result=await r.json();
      if(result.sign_in){location.replace("/login?confirmation=done");return;}
-     status("checkMail");return;
-   }location.replace("/member");return;}
+     form.reset();status("checkMail");return;
+   }location.replace("/");return;}
    if(page==="register"){
       const data=await r.json().catch(()=>({}));
+      if(data.error==="invalid_profile"){$("[data-status]").textContent=profileUI.text[lang].invalid;return;}
       if(data.error==="limited_delivery"){status("restricted");return;}
       if([400,422].includes(r.status)){status("invalid");return;}
    }

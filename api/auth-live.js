@@ -1,6 +1,7 @@
 "use strict";
 const {randomBytes,createHash}=require("node:crypto");
 const {workshopStore}=require("../lib/workshop-store.js");
+const profiles=require("../profile-fields.js");
 const PROJECT_FINGERPRINT="401a57d0ca6d7ed10be1ad363943492c9c7ab10001cbf663d9eaa0d3aeff5654";
 const COOKIE="__Host-aigen-session";
 const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -55,7 +56,7 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
     const action=uri.searchParams.get("action");
     const callback=action==="confirm";
     if(headers["sec-fetch-site"]&&!["same-origin","none"].includes(headers["sec-fetch-site"])&&!callback) return reply(403,{error:"not_allowed"});
-    const methods={status:"GET",login:"POST",session:"GET",logout:"POST",signup:"POST",confirm:"GET",workshop:"GET",reserve:"POST",cancel:"POST"};
+    const methods={status:"GET",login:"POST",session:"GET",home:"GET",profile:"POST",logout:"POST",signup:"POST",confirm:"GET",workshop:"GET",reserve:"POST",cancel:"POST"};
     if(!Object.hasOwn(methods,action)||(!callback&&uri.searchParams.size!==1)) return reply(404,{error:"not_found"});
     if(req.method!==methods[action]) {
       res.setHeader("Allow",methods[action]); return reply(405,{error:"not_allowed"});
@@ -75,7 +76,27 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
       const user=await identity.json();
       const email=address(user?.email);
       if(!UUID.test(user?.id||"")||!email||(expectedEmail&&email!==expectedEmail)||!user.email_confirmed_at||user.is_anonymous!==false) return null;
-      return {email,id:user.id};
+      return {email,id:user.id,pending:profiles.normalize(user.user_metadata?.pending_profile)};
+    }
+    const table="/rest/v1/account_profiles";
+    const ownerPath=user=>table+"?user_id=eq."+user.id;
+    async function readProfile(user,token,summary=false) {
+      const fields=summary?"full_name":profiles.keys.join(",");
+      const result=await upstream(ownerPath(user)+"&select="+fields,{token});
+      if(!result.ok)throw new Error("profile_unavailable");
+      const rows=await result.json();
+      if(!Array.isArray(rows))throw new Error("profile_unavailable");
+      return rows[0]||null;
+    }
+    // Before confirmation there is no authenticated database role. Import once with the
+    // verified owner's JWT. A retry must never overwrite a later edit, even across tabs.
+    async function importProfile(user,token) {
+      if(!user.pending)return;
+      const inserted=await upstream(table+"?on_conflict=user_id",{token,method:"POST",
+        data:{user_id:user.id,...user.pending},prefer:"resolution=ignore-duplicates,return=minimal"});
+      if(!inserted.ok)throw new Error("profile_unavailable");
+      // Remove the staging field only after the write. Retry cleanup on the next login.
+      await upstream("/auth/v1/user",{method:"PUT",token,data:{data:{pending_profile:null}}}).catch(()=>{});
     }
     const saved=readToken(headers.cookie);
     try {
@@ -102,13 +123,33 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
         }
         return reply(200,{ok:true},["",0]);
       }
-      if(action==="session") {
-        const allowed=saved?await member(saved):null;
-        return allowed?reply(200,{member:{email:allowed.email}}):reply(401,{error:"sign_in_required"},["",0]);
+      if(action==="home"||action==="session") {
+        const user=saved?await member(saved):null;
+        if(!user) return action==="home"?reply(200,{member:null},saved?["",0]:null):reply(401,{error:"sign_in_required"},["",0]);
+        const row=await readProfile(user,saved,action==="home");
+        if(action==="home")return reply(200,{member:{name:row?.full_name||""}});
+        return reply(200,{member:{email:user.email,profile:row}});
       }
       if(Number(headers["content-length"])>2048) return reply(413,{error:"invalid_request"});
       let body=req.body;
       if(typeof body==="string"&&Buffer.byteLength(body)<=2048) {try{body=JSON.parse(body);}catch{body=null;}}
+      if(action==="profile") {
+        const user=saved?await member(saved):null;
+        if(!user)return reply(401,{error:"sign_in_required"},["",0]);
+        // The email is only a stale-tab check. The owner comes from Supabase Auth.
+        if(address(body?.email)!==user.email)return reply(409,{error:"account_changed"});
+        const profile=profiles.normalize(body?.profile);
+        if(!profile||Object.keys(body).sort().join(",")!=="editing,email,profile"||typeof body.editing!=="boolean")
+          return reply(400,{error:"invalid_profile"});
+        const edit=body.editing,columns="select="+profiles.keys.join(",");
+        const result=await upstream(edit?ownerPath(user)+"&"+columns:table+"?"+columns,
+          {method:edit?"PATCH":"POST",token:saved,prefer:"return=representation",data:edit?profile:{user_id:user.id,...profile}});
+        if(result.status===409)return reply(409,{error:"account_changed"});
+        if(!result.ok)return reply(503,{error:"profile_unavailable"});
+        const row=profiles.normalize((await result.json())[0]);
+        if(!row)return reply(409,{error:"account_changed"});
+        return reply(200,{name:row.full_name});
+      }
       if(["workshop","reserve","cancel"].includes(action)) {
         if(!c.workshop) return reply(404,{error:"unavailable"});
         const guardian=saved?await member(saved):null;
@@ -118,17 +159,19 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
       }
       const email=typeof body?.email==="string"&&body.email.length<=256?address(body.email):"";
       const password=body?.password;
-      const isSignup=action==="signup", expected=isSignup?"accepted,email,password":"email,password";
+      const isSignup=action==="signup", expected=isSignup?"accepted,email,password,profile":"email,password";
       if(!body||Array.isArray(body)||Object.keys(body).sort().join(",")!==expected||!email||typeof password!=="string"||password.length<(isSignup?12:1)||Buffer.byteLength(password)>72||(isSignup&&body.accepted!==true))
         return reply(400,{error:"invalid_request"});
       if(isSignup) {
         if(!c.signup) return reply(404,{error:"unavailable"});
+        const profile=profiles.normalize(body.profile);
+        if(!profile)return reply(400,{error:"invalid_profile"});
         const verifier=randomBytes(32).toString("base64url");
         const challenge=createHash("sha256").update(verifier).digest("base64url");
         const flow=randomBytes(16).toString("base64url");
         const redirect="https://"+c.host+"/api/auth-confirm?flow="+flow;
         // Record the notice shown at sign-up. User metadata is never an authorization source.
-        const signupData={community_rules_version:"community-rules-2026-12-v1", accepted_at:new Date().toISOString()};
+        const signupData={pending_profile:profile,community_rules_version:"community-rules-2026-12-v1", accepted_at:new Date().toISOString()};
         const sent=await upstream("/auth/v1/signup?redirect_to="+encodeURIComponent(redirect),{method:"POST",data:{email,password,data:signupData,code_challenge:challenge,code_challenge_method:"s256"}});
         if(sent.status===429)return reply(429,{error:"try_later"});
         if(!sent.ok) {
@@ -155,7 +198,9 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
       const {access_token,expires_in}=await response.json();
       if(typeof access_token!=="string"||access_token.length>=3700||!JWT.test(access_token)||!Number.isInteger(expires_in)||expires_in<60||expires_in>PROVIDER_MAX_AGE)
         return reply(503,{error:"unavailable"},["",0]);
-      if(!await member(access_token,email)) return reply(401,{error:"sign_in_required"},["",0]);
+      const owner=await member(access_token,email);
+      if(!owner) return reply(401,{error:"sign_in_required"},["",0]);
+      await importProfile(owner,access_token);
       return reply(200,{ok:true},[access_token,Math.min(expires_in,MAX_AGE)]);
     } catch {
       return reply(503,{error:"unavailable"},["",0]);
