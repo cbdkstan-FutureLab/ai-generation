@@ -9,6 +9,7 @@ const ui=window.accountUI;
 const account=window.homeAccount={current:null,start};
 function start(root,language,render){
  let version=0,timer=0,busy=false,dialog=null,toastTimer=0;
+ let resumeSetup=location.pathname==="/"&&new URLSearchParams(location.search).get("setup")==="1";
  const copy=()=>ui.text[language()];
  const toast=document.createElement("div");
  toast.className="account-message";toast.role="status";toast.hidden=true;
@@ -41,6 +42,12 @@ function start(root,language,render){
      if(id!==version)return;
      if(account.current&&!member)message(copy().expired);
      show(member&&typeof member.name==="string"?{name:member.name}:null);
+     if(resumeSetup){
+       if(!account.current){location.replace("/login?setup=1");return;}
+       resumeSetup=false;
+       history.replaceState(null,"","/");
+       editor();
+     }
    }catch{
      if(id!==version)return;
      show(null);message(copy().error);

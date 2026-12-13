@@ -6,6 +6,7 @@ if(!root||!["login","register","member"].includes(page))return;
 // Old bookmarks return to the same home as password sign-in. Preserve the gated workshop view.
 if(page==="member"&&location.hash!=="#workshop"){location.replace("/");return;}
 const profileUI=window.accountUI;
+const resumeSetup=page==="login"&&new URLSearchParams(location.search||"").get("setup")==="1";
 const W={
  en:{title:"AI Game Creator Workshop",schedule:"19–20 December · 10am–12pm lesson · 2pm–4pm practical and competition",intro:"A parent or guardian with a verified account can enroll a student as a community member and reserve their workshop day.",name:"Student’s preferred first name",band:"Age group",day:"Workshop day",consent:"I’m the parent or guardian and consent to this student joining the community and attending the workshop.",rules:"I’ve read and accept the Community Rules for this registration.",submit:"Confirm membership and reserve a seat",mine:"My registrations",remaining:"seats left",full:"This day is full.",closed:"Registration is not open yet.",success:"Membership and seat confirmed.",existing:"This student already has a seat for this day.",failed:"Could not reserve the seat. Check the details and try again.",loading:"Checking available places…",pick:"Select a day",none:"No seats reserved yet.",dates:{"2026-12-19":"Saturday, 19 December","2026-12-20":"Sunday, 20 December"}},
  zh:{title:"AI 游戏创作工作坊",schedule:"12 月 19–20 日 · 上午 10 点至中午 12 点上课 · 下午 2–4 点实作与比赛",intro:"家长或监护人验证自己的邮箱后，可为孩子登记成为会员并预约参加日期。",name:"孩子常用名（只填名字）",band:"年龄组",day:"参加日期",consent:"我是家长或监护人，同意让这名孩子加入社群及参加工作坊。",rules:"我已阅读并同意本次报名适用的社群守则。",submit:"确认入会并预约名额",mine:"我的报名",remaining:"个名额",full:"当天名额已满。",closed:"报名尚未开放。",success:"已确认入会和工作坊名额。",existing:"这名孩子当天已有名额。",failed:"未能预约，请检查资料后再试。",loading:"正在确认剩余名额…",pick:"请选择日期",none:"还没有预约名额。",dates:{"2026-12-19":"12 月 19 日（周六）","2026-12-20":"12 月 20 日（周日）"}},
@@ -107,7 +108,7 @@ function view(){
  document.documentElement.lang=d.locale;document.title=title+" · AI Generation Community";
  const links='<a href="/">'+d.home+'</a> <a href="/rules">'+d.rules+'</a> <a href="/privacy">'+d.privacy+'</a>';
  const login='<a class="btn alt" href="/login">'+d.login+'</a>';
- let body='<h1>'+title+'</h1>'+(page==="register"?'<p class="trial-note">'+d.trial+'</p>':page==="login"?'<p>'+d.gate+'</p>':'');
+ let body='<h1>'+title+'</h1>'+(page==="register"?'<p class="profile-resume"><a href="/?setup=1">'+profileUI.text[lang].resume+' →</a></p><p class="trial-note">'+d.trial+'</p>':page==="login"?'<p>'+(resumeSetup?profileUI.text[lang].continueSetup:d.gate)+'</p>':'');
  if(page==="login")body+='<form data-login method="post" action="/api/auth-live?action=login"><div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" maxlength="72" autocomplete="current-password" required></div><button class="btn" type="submit" disabled>'+d.submit+'</button></form><p class="small"><a href="/register">'+d.register+'</a></p>';
  if(page==="register")body+='<form data-signup method="post" action="/api/auth-live?action=signup">'+profileUI.fields(lang)+'<div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="pw-hint" required><small id="pw-hint">'+d.hint+'</small></div><div class="field"><label><input id="accept" type="checkbox" required> '+d.consent+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><button class="btn" type="submit" disabled>'+d.create+'</button></form>'+login;
  if(page==="member")body+='<div data-private hidden><h2>'+d.label+'</h2><p><strong data-alias></strong></p><p>'+d.welcome+'</p><p><a href="/#ai-game-creator-workshop">'+d.events+'</a></p><section data-workshop hidden></section><button class="btn alt" type="button" data-exit>'+d.leave+'</button></div><span data-sign-in>'+login+'</span>';
@@ -159,7 +160,7 @@ async function signIn(ev){
      const result=await r.json();
      if(result.sign_in){location.replace("/login?confirmation=done");return;}
      form.reset();status("checkMail");return;
-   }location.replace("/");return;}
+   }location.replace(resumeSetup?"/?setup=1":"/");return;}
    if(page==="register"){
       const data=await r.json().catch(()=>({}));
       if(data.error==="invalid_profile"){$("[data-status]").textContent=profileUI.text[lang].invalid;return;}
