@@ -103,7 +103,7 @@ try{const saved=localStorage.getItem("agc-language");if(Object.hasOwn(I,saved))l
 const $=s=>root.querySelector(s);
 const status=(key)=>{const e=$("[data-status]");if(e)e.textContent=key?I[lang][key]:"";};
 const api=(action,body)=>fetch("/api/auth-live?action="+action,{method:body?"POST":"GET",credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)});
-function view(){
+function view(previous=null,household=null){
  const d=I[lang],title=d[page];
  document.documentElement.lang=d.locale;document.title=title+" · AI Generation Community";
  const links='<a href="/">'+d.home+'</a> <a href="/rules">'+d.rules+'</a> <a href="/privacy">'+d.privacy+'</a>';
@@ -116,9 +116,9 @@ function view(){
  $("#language").value=lang;
  $("#language").addEventListener("change",event=>{if(!Object.hasOwn(I,event.target.value))return;
  const draft=page==="register"?profileUI.values($("[data-signup]")):null;
+ const household=page==="register"?$("[data-signup]").familyDraft():null;
  const email=$("#email")?.value||"";
- lang=event.target.value;try{localStorage.setItem("agc-language",lang);}catch{}view();
- if(draft)profileUI.fill($("[data-signup]"),draft);
+ lang=event.target.value;try{localStorage.setItem("agc-language",lang);}catch{}view(draft,household);
  if($("#email"))$("#email").value=email;
  $("#language").focus();if(page==="member"&&!exitPending){showPrivate(null);refresh();}});
  if(page==="login"){
@@ -126,7 +126,12 @@ function view(){
    const confirmation=new URLSearchParams(location.search||"").get("confirmation");
    if(confirmation)status(confirmation==="done"?"confirmed":"confirmFailed");
  }
- if(page==="register")$("[data-signup]").addEventListener("submit",signIn);
+ if(page==="register"){
+   const registration=$("[data-signup]");
+   if(previous)profileUI.fill(registration,previous);
+   window.familyUI.mount(registration,lang,null,household);
+   registration.addEventListener("submit",signIn);
+ }
  if(page!=="member") {
   const button=$('button[type="submit"]');
   api("status").then(async r=>{
@@ -152,6 +157,10 @@ async function signIn(ev){
    if(!pair.accepted)return;
    pair.profile=profileUI.read(form);
    if(!pair.profile){$("[data-status]").textContent=profileUI.text[lang].invalid;return;}
+   if(pair.profile.account_type==="parent"){
+     pair.family=form.readFamily();
+     if(!pair.family){$("[data-status]").textContent=window.familyUI.labels[lang].invalid;return;}
+   }
  }
  pw.value="";submit.disabled=true;status("pending");
  try{
@@ -160,9 +169,12 @@ async function signIn(ev){
      const result=await r.json();
      if(result.sign_in){location.replace("/login?confirmation=done");return;}
      form.reset();status("checkMail");return;
-   }location.replace(resumeSetup?"/?setup=1":"/");return;}
+   }
+   const answer=await r.json();
+   location.replace(answer.setup?"/?setup=family":resumeSetup?"/?setup=1":"/");return;}
    if(page==="register"){
       const data=await r.json().catch(()=>({}));
+      if(data.error==="invalid_family"){$("[data-status]").textContent=window.familyUI.labels[lang].invalid;return;}
       if(data.error==="invalid_profile"){$("[data-status]").textContent=profileUI.text[lang].invalid;return;}
       if(data.error==="limited_delivery"){status("restricted");return;}
       if([400,422].includes(r.status)){status("invalid");return;}

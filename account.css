@@ -52,3 +52,30 @@ body[data-page="register"] [data-signup] button[type=submit]{width:100%;margin-b
 .profile-choice strong{display:block;font-size:.97rem}
 .profile-choice small{display:block;font-size:.83rem;margin-top:4px;color:#39584b}
 @media(max-width:490px){.profile-type>div{grid-template-columns:1fr}.profile-choice{padding:10px 12px}}
+
+.member-welcome{background:#124536;color:#fff;font-weight:650;font-size:1rem}
+.member-welcome>.wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:6px;min-height:46px}
+.member-welcome span{overflow-wrap:anywhere;line-height:1.35}
+.member-welcome bdi{color:#ffe598}
+.welcome-profile{border:1px solid #cee6db77;color:white;background:none;font-size:.86rem;flex:none;border-radius:30px;padding:5px 12px;font-weight:600}
+.welcome-profile:hover,.welcome-profile:focus-visible{background:#ecf7e7;color:#153e30}
+.family-fields[hidden],.family-fields [hidden]{display:none!important}
+.family-fields{margin:16px 0 20px;padding:clamp(12px,2vw,19px);border-radius:16px;background:#f2f8ee;border:1px solid #c5ddc8;color:#173b2d}
+.family-fields h3{font-size:1.14rem;color:#174b34;margin:0 0 10px;line-height:1.2}
+.family-fields .field{margin-top:9px;min-width:0;gap:4px}
+.family-fields .field label{font-size:.91rem;line-height:1.35}
+.family-fields .field select,.family-fields .field input{min-width:0;width:100%;font-size:1rem;color:#14382b;border:1px solid #aac1b0;background:white;padding:8px;border-radius:10px;min-height:44px}
+.family-fields .family-hint,.family-date{font-size:.83rem;line-height:1.45;color:#415e4d;margin:8px 0 0}
+.family-fields .child-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,25%);gap:12px;margin:15px 0 0;padding:0;border:0;min-width:0}
+.family-fields .child-row legend{padding:0;font-weight:720;font-size:.88rem;color:#24684a}
+.family-fields .family-consent{display:flex;align-items:flex-start;gap:9px;margin:18px 0 0;border-top:1px solid #c3d7c1;padding-top:14px;font-size:.9rem;line-height:1.45;cursor:pointer}
+.family-consent input[type=checkbox]{margin:2px 0 0;width:19px;height:19px;flex:none;accent-color:#195c3d}
+.family-fields article{margin:10px 0;background:white;border-radius:12px;padding:12px;overflow-wrap:anywhere}
+.family-fields article bdi{font-weight:730}
+.family-fields article p{font-size:.88rem;margin:2px 0}
+@media(max-width:520px){
+ .member-welcome{font-size:.93rem}
+ .member-welcome .welcome-profile{font-size:.78rem;max-width:40%}
+ .family-fields .child-row{gap:8px;grid-template-columns:minmax(0,1fr) 77px}
+ .profile-dialog .profile-controls a{margin-top:3px}
+}
