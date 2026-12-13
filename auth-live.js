@@ -233,7 +233,7 @@ function view(previous=null,household=null){
  document.documentElement.lang=d.locale;document.title=title+" · AI Generation Community";
  const links='<a href="/">'+d.home+'</a> <a href="/rules">'+d.rules+'</a> <a href="/privacy">'+d.privacy+'</a>';
  const login=page==="member"?'<p>'+bookingInfo[lang].gate+'</p><a class="btn" href="/login?next=workshop">'+bookingInfo[lang].again+'</a> <a href="/register">'+d.register+'</a>':'<a class="btn alt" href="/login">'+d.login+'</a>';
- let body='<h1>'+title+'</h1>'+(page==="register"?'<p class="profile-resume"><a href="/?setup=1">'+profileUI.text[lang].resume+' →</a></p><p class="trial-note">'+signupCopy[lang].trial+'</p>':page==="login"?'<p>'+(resumeSetup?profileUI.text[lang].continueSetup:nextView==="workshop"?bookingInfo[lang].gate:d.gate)+'</p>':'');
+ let body='<h1>'+title+'</h1>'+(page==="register"?'<p class="profile-resume"><a href="/?setup=1">'+profileUI.text[lang].resume+' →</a></p><p class="trial-note" role="status" hidden>'+signupCopy[lang].trial+'</p>':page==="login"?'<p>'+(resumeSetup?profileUI.text[lang].continueSetup:nextView==="workshop"?bookingInfo[lang].gate:d.gate)+'</p>':'');
  if(page==="login")body+='<form data-login method="post" action="/api/auth-live?action=login"><div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" maxlength="72" autocomplete="current-password" required></div><button class="btn" type="submit" disabled>'+d.submit+'</button></form><p class="small"><a href="/register">'+d.register+'</a></p>';
  if(page==="register")body+='<form data-signup method="post" action="/api/auth-live?action=signup">'+profileUI.fields(lang)+'<div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required><div class="signup-email-error" id="signup-email-error" role="alert" hidden><span>'+emailConflict[lang]+'</span> <a href="/login">'+d.login+' →</a></div></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="pw-hint" required><small id="pw-hint">'+d.hint+'</small></div><div class="field"><label><input id="accept" type="checkbox" required> '+d.consent+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><button class="btn" type="submit" disabled>'+d.create+'</button></form>'+login;
  if(page==="member")body+='<div data-private hidden><p><strong data-alias></strong></p><p><a href="/#ai-game-creator-workshop">'+d.events+'</a></p><section data-workshop hidden></section><button class="btn alt" type="button" data-exit>'+d.leave+'</button></div><span data-sign-in>'+login+'</span>';
@@ -281,6 +281,13 @@ function view(previous=null,household=null){
        if(!state||(signup&&!state.signup))throw Error();
        if(!button.isConnected)return;
        if(signup){
+         const info=$(".trial-note");
+         info.textContent=state.publicMail?({
+           en:"Use your own email. Confirm it in this browser, then sign in here to finish registration.",
+           zh:"请使用本人的邮箱，在当前浏览器打开验证链接，然后回到这里登录，完成注册。",
+           ms:"Gunakan e-mel anda sendiri. Buka pautan pengesahan dalam pelayar ini dan log masuk di sini untuk melengkapkan pendaftaran."
+         })[lang]:signupCopy[lang].trial;
+         info.hidden=false;
          const session=await api("home");
          if(!session.ok)throw Error();
          const {member}=await session.json();

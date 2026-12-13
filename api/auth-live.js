@@ -1,6 +1,7 @@
 "use strict";
 const {randomBytes,createHash}=require("node:crypto");
 const {workshopStore}=require("../lib/workshop-store.js");
+const {boardArgs}=require("../lib/community-board.js");
 const drafts=require("../lib/family-draft.js");
 const profiles=require("../profile-fields.js");
 const PROJECT_FINGERPRINT="401a57d0ca6d7ed10be1ad363943492c9c7ab10001cbf663d9eaa0d3aeff5654";
@@ -27,7 +28,7 @@ function config(e) {
   if(e.VERCEL_ENV!=="production"||e.AIGEN_LIVE_AUTH!=="enabled") return null;
   const url=e.AIGEN_SUPABASE_URL||"", key=e.AIGEN_SUPABASE_PUBLISHABLE_KEY||"";
   if(createHash("sha256").update(url).digest("hex")!==PROJECT_FINGERPRINT||!/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(key)) return null;
-  return {url,key,host:"www.ai-generation.my",signup:e.AIGEN_LIVE_SIGNUP==="enabled",workshop:e.AIGEN_WORKSHOP_RSVP==="enabled"};
+  return {url,key,host:"www.ai-generation.my",signup:e.AIGEN_LIVE_SIGNUP==="enabled",workshop:e.AIGEN_WORKSHOP_RSVP==="enabled",publicMail:e.AIGEN_MAIL_DELIVERY==="verified"};
 }
 function cookieValue(value,seconds) {
   return COOKIE+"="+value+"; Path=/; Max-Age="+seconds+"; Secure; HttpOnly; SameSite=Strict";
@@ -57,7 +58,7 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
     const action=uri.searchParams.get("action");
     const callback=action==="confirm";
     if(headers["sec-fetch-site"]&&!["same-origin","none"].includes(headers["sec-fetch-site"])&&!callback) return reply(403,{error:"not_allowed"});
-    const methods={status:"GET",login:"POST",session:"GET",home:"GET",profile:"POST",children:"POST",logout:"POST",signup:"POST",confirm:"GET",workshop:"GET",reserve:"POST",cancel:"POST"};
+    const methods={board:"POST",status:"GET",login:"POST",session:"GET",home:"GET",profile:"POST",children:"POST",logout:"POST",signup:"POST",confirm:"GET",workshop:"GET",reserve:"POST",cancel:"POST"};
     if(!Object.hasOwn(methods,action)||(!callback&&uri.searchParams.size!==1)) return reply(404,{error:"not_found"});
     if(req.method!==methods[action]) {
       res.setHeader("Allow",methods[action]); return reply(405,{error:"not_allowed"});
@@ -132,7 +133,7 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
     }
     const saved=readToken(headers.cookie);
     try {
-      if(action==="status")return reply(200,{signup:c.signup,workshop:c.workshop});
+      if(action==="status")return reply(200,{signup:c.signup,workshop:c.workshop,publicMail:c.signup&&c.publicMail});
       if(callback) {
         if(!c.signup) return reply(404,{error:"unavailable"});
         const code=uri.searchParams.get("code"), flow=uri.searchParams.get("flow"), verifier=pkceValue(headers.cookie,flow);
@@ -164,10 +165,22 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
         return reply(200,{member:{email:user.email,profile:row,registeredAt:user.registeredAt,children,
           pending:row?null:user.pending}});
       }
-      const limit=["profile","children","signup"].includes(action)?8192:2048;
+      const limit=["profile","children","signup","board"].includes(action)?8192:2048;
       if(Number(headers["content-length"])>limit) return reply(413,{error:"invalid_request"});
       let body=req.body;
       if(typeof body==="string"&&Buffer.byteLength(body)<=limit) {try{body=JSON.parse(body);}catch{body=null;}}
+      if(action==="board") {
+        const user=saved?await member(saved):null;
+        if(!user)return reply(401,{error:"sign_in_required"},["",0]);
+        const args=boardArgs(body);
+        if(!args)return reply(400,{error:"invalid"});
+        const upstreamResult=await upstream("/rest/v1/rpc/community_board",{token:saved,method:"POST",data:args});
+        if(!upstreamResult.ok)return reply(503,{error:"unavailable"});
+        const answer=await upstreamResult.json();
+        if(!answer||typeof answer!=="object")return reply(503,{error:"unavailable"});
+        if(answer.error)return reply(["forbidden","members_only"].includes(answer.error)?403:answer.error==="wait"?429:400,{error:answer.error});
+        return reply(200,answer);
+      }
       if(action==="children") {
         const user=saved?await member(saved):null;
         if(!user)return reply(401,{error:"sign_in_required"},["",0]);
