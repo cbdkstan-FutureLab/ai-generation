@@ -125,3 +125,25 @@ body[data-page="home"]{--editorial-font:system-ui,-apple-system,BlinkMacSystemFo
  }
  :is(.btn:not(:disabled),.control:not(:disabled),.dot:not(:disabled),.account-menu summary,.account-links a,.workshop-map,.contact-cta,.account-actions .language):active{translate:0 1px;box-shadow:0 1px 3px #17443424;transition-duration:.08s}
 }
+
+/* Keep the event artwork above the schedule that's rendered in three languages. */
+.workshop-poster img{aspect-ratio:1920/893;object-fit:cover;object-position:top}
+.auth-context [hidden]{display:none!important}
+.auth-context .mast .bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem}
+.auth-context .mast nav{flex-wrap:wrap;gap:.65rem 1.1rem}
+.auth-context .mast .brand{white-space:normal}
+.auth-context .form-layout .card{padding:clamp(21px,3.4vw,42px);min-width:0}
+.auth-context .card h1{font-size:clamp(1.85rem,3.3vw,2.65rem)}
+.auth-context .field input[type=checkbox]{display:inline-block;vertical-align:middle;min-height:0;width:19px;height:19px;accent-color:#166a44;flex:0 0 auto;margin:3px 8px 0 0}
+.auth-context .field label:has(input[type=checkbox]){display:flex;font-size:.91rem;font-weight:550;align-items:flex-start}
+.auth-context .field input,.auth-context .field select{min-width:0;max-width:100%;font-size:1rem;color:#17332d}
+.auth-context .field input{min-height:46px;padding:9px 12px}
+.auth-context .field small,.auth-context .trial-note{font-size:.89rem;color:#314e54}
+.auth-context .field .small{margin:1px 0 5px}
+.auth-context button[type=submit]{width:100%;margin:.95rem 0 .45rem}
+.auth-context [data-status]:not(:empty){padding:13px 15px;border-radius:12px;background:#eaf4ff;color:#153f66;font-size:.97rem;line-height:1.5}
+.auth-context [data-status]:empty{display:none}
+.auth-context [data-alias]{overflow-wrap:anywhere}
+.auth-context .formpage>.wrap:not(.form-layout){max-width:700px}
+.auth-context .form-art img{min-width:0}
+@media(max-width:600px){.auth-context .mast nav{font-size:.86rem;gap:.55rem .85rem}.auth-context .mast nav a{font-size:.86rem}.auth-context .form-art img{height:clamp(112px,34vw,170px)}.auth-context .form-layout{grid-template-columns:minmax(0,1fr)}.auth-context .wrap{width:calc(100% - 30px)}}

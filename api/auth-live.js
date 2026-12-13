@@ -127,11 +127,25 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
         const challenge=createHash("sha256").update(verifier).digest("base64url");
         const flow=randomBytes(16).toString("base64url");
         const redirect="https://"+c.host+"/api/auth-confirm?flow="+flow;
-        const sent=await upstream("/auth/v1/signup?redirect_to="+encodeURIComponent(redirect),{method:"POST",data:{email,password,code_challenge:challenge,code_challenge_method:"s256"}});
+        // Record the notice shown at sign-up. User metadata is never an authorization source.
+        const signupData={community_rules_version:"community-rules-2026-12-v1", accepted_at:new Date().toISOString()};
+        const sent=await upstream("/auth/v1/signup?redirect_to="+encodeURIComponent(redirect),{method:"POST",data:{email,password,data:signupData,code_challenge:challenge,code_challenge_method:"s256"}});
         if(sent.status===429)return reply(429,{error:"try_later"});
-        if(!sent.ok) return reply(503,{error:"unavailable"});
+        if(!sent.ok) {
+          const failure=await sent.json().catch(()=>({}));
+          if(failure.code==="email_address_not_authorized")return reply(403,{error:"limited_delivery"});
+          if(failure.code==="weak_password")return reply(422,{error:"password_policy"});
+          if(failure.code==="email_address_invalid")return reply(400,{error:"invalid_request"});
+          if(failure.code==="user_already_exists")return reply(202,{ok:true});
+          return reply(503,{error:"unavailable"});
+        }
         const payload=await sent.json();
-        if(!UUID.test(payload?.user?.id||payload?.id||"")||payload?.access_token||payload?.session) return reply(503,{error:"unavailable"});
+        if(!UUID.test(payload?.user?.id||payload?.id||""))return reply(503,{error:"unavailable"});
+        if(payload?.access_token||payload?.session) {
+          if(payload?.user?.email_confirmed_at&&address(payload.user.email)===email)
+            return reply(200,{ok:true,sign_in:true});
+          return reply(503,{error:"unavailable"});
+        }
         return reply(202,{ok:true},null,proofCookie(flow,verifier,1800));
       }
       const response=await upstream("/auth/v1/token?grant_type=password",{data:{email,password},method:"POST"});
