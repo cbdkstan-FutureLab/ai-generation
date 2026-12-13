@@ -204,6 +204,11 @@ function markEmailConflict(input,show,focus=false){
    input.setCustomValidity("");
  }
 }
+const gardenAlt={
+ en:"A girl and her mother use a sensor to check the soil moisture of a potted plant.",
+ zh:"女孩和妈妈一起用传感器测量盆栽的土壤湿度。",
+ ms:"Seorang anak dan ibunya menggunakan sensor untuk mengukur kelembapan tanah dalam pasu."
+};
 function view(previous=null,household=null){
  const d=I[lang],title=d[page];
  document.documentElement.lang=d.locale;document.title=title+" · AI Generation Community";
@@ -213,7 +218,7 @@ function view(previous=null,household=null){
  if(page==="login")body+='<form data-login method="post" action="/api/auth-live?action=login"><div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" maxlength="72" autocomplete="current-password" required></div><button class="btn" type="submit" disabled>'+d.submit+'</button></form><p class="small"><a href="/register">'+d.register+'</a></p>';
  if(page==="register")body+='<form data-signup method="post" action="/api/auth-live?action=signup">'+profileUI.fields(lang)+'<div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required><div class="signup-email-error" id="signup-email-error" role="alert" hidden><span>'+emailConflict[lang]+'</span> <a href="/login">'+d.login+' →</a></div></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="pw-hint" required><small id="pw-hint">'+d.hint+'</small></div><div class="field"><label><input id="accept" type="checkbox" required> '+d.consent+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><button class="btn" type="submit" disabled>'+d.create+'</button></form>'+login;
  if(page==="member")body+='<div data-private hidden><h2>'+d.label+'</h2><p><strong data-alias></strong></p><p>'+d.welcome+'</p><p><a href="/#ai-game-creator-workshop">'+d.events+'</a></p><section data-workshop hidden></section><button class="btn alt" type="button" data-exit>'+d.leave+'</button></div><span data-sign-in>'+login+'</span>';
- root.innerHTML='<header class="mast"><div class="wrap bar"><a class="brand" href="/">AI Generation Community</a><nav aria-label="AI Generation Community">'+links+'<label><select id="language" class="language" aria-label="English / 中文 / Bahasa Malaysia"><option value="en">EN</option><option value="zh">中文</option><option value="ms">BM</option></select></label></nav></div></header><main class="formpage"><section class="wrap '+(page!=="member"?"form-layout":"")+'">'+(page!=="member"?'<aside class="form-art"><img src="/fox-game-studio.webp" alt="" width="1024" height="1536" fetchpriority="high"></aside>':"")+'<article class="card">'+body+'<p class="small" role="status" aria-live="polite" data-status></p></article></section></main>';
+ root.innerHTML='<header class="mast"><div class="wrap bar"><a class="brand" href="/">AI Generation Community</a><nav aria-label="AI Generation Community">'+links+'<label><select id="language" class="language" aria-label="English / 中文 / Bahasa Malaysia"><option value="en">EN</option><option value="zh">中文</option><option value="ms">BM</option></select></label></nav></div></header><main class="formpage"><section class="wrap '+(page!=="member"?"form-layout":"")+'">'+(page!=="member"?'<aside class="form-art"><img src="/family-smart-garden.webp" alt="'+gardenAlt[lang]+'" width="1024" height="1536" fetchpriority="high"></aside>':"")+'<article class="card">'+body+'<p class="small" role="status" aria-live="polite" data-status></p></article></section></main>';
  $("#language").value=lang;
  $("#language").addEventListener("change",event=>{if(!Object.hasOwn(I,event.target.value))return;
  const draft=page==="register"?profileUI.values($("[data-signup]")):null;

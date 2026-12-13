@@ -38,8 +38,8 @@ body[data-page="register"] .field{min-width:0}
 body[data-page="register"] [data-signup] button[type=submit]{width:100%;margin-block:4px 14px}
 @media(max-width:800px){
  .auth-context[data-page] .form-layout{grid-template-columns:minmax(0,1fr);max-width:590px}
- .auth-context .form-art{position:relative;height:0;padding-top:68%;order:0}
- .auth-context .form-art img{position:absolute;inset:0;width:100%;height:100%;object-position:50% 46%}
+ .auth-context .form-art{position:relative;height:0;padding-top:86%;order:0}
+ .auth-context .form-art img{position:absolute;inset:0;width:100%;height:100%}
 }
 @media(max-width:520px){
  .profile-grid{column-gap:10px}
