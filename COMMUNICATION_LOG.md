@@ -69,3 +69,7 @@ The founder asked for a Vibe Coding introduction that leaves game ideas open and
 ## 2026-12-14 — More Activities
 
 The founder requested a storybook activity in English, Chinese and Malay. Children can continue the kitten’s adventure or invent a new story. AI guides the plot with questions, and young authors choose the ending and complete their own book. The illustration faces the children reading it. Activity details are still to come.
+
+## 2026-12-14 — Roblox Studio
+
+The founder requested a Roblox Studio activity with original CGI on the homepage. The new card follows the storybook in More Activities. It invites young creators to build and test a floating obstacle course in English, Chinese and Malay. Details are pending. The December workshop and its booking flow are unchanged.

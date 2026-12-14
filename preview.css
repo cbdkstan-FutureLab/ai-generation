@@ -183,21 +183,22 @@ body[data-page="home"]{--editorial-font:system-ui,-apple-system,BlinkMacSystemFo
  .workshop-prizes figcaption{padding:9px 14px 14px}
 }
 
-/* A story prompt introduces the upcoming book activity. */
-#more-activities,.storybook{scroll-margin-top:96px}
-.storybook{
+/* Illustrated activities share a question and a short project idea. */
+#more-activities,.activity-feature{scroll-margin-top:96px}
+.activity-feature{
  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;
  margin-top:16px;border-radius:18px;overflow:hidden;border:1px solid #e3dac1;
  color:var(--ink);background:linear-gradient(115deg,#fff1cd,var(--paper) 90%);
 }
-.storybook img{width:100%;height:auto;display:block}
-.storybook>div{padding:clamp(18px,2.6vw,34px)}
-.storybook h4{font:680 clamp(1.18rem,.95rem + .75vw,1.5rem)/1.24 var(--editorial-font);letter-spacing:-.022em;margin:0}
-.storybook p{margin:12px 0 0;font-size:var(--text-size);line-height:1.55}
-.storybook .story-question{font-size:1.1rem;line-height:1.4;color:var(--leaf);font-weight:650}
+#roblox-studio{border-color:#c5dfe9;background:linear-gradient(115deg,#daf2ff,var(--paper) 90%)}
+.activity-feature img{width:100%;height:auto;display:block}
+.activity-feature>div{padding:clamp(18px,2.6vw,34px)}
+.activity-feature h4{font:680 clamp(1.18rem,.95rem + .75vw,1.5rem)/1.24 var(--editorial-font);letter-spacing:-.022em;margin:0}
+.activity-feature p{margin:12px 0 0;font-size:var(--text-size);line-height:1.55}
+.activity-feature .activity-question{font-size:1.1rem;line-height:1.4;color:var(--leaf);font-weight:650}
 @media(max-width:850px){
- .storybook{grid-template-columns:1fr}
- .storybook>div{padding:clamp(15px,4vw,24px)}
+ .activity-feature{grid-template-columns:1fr}
+ .activity-feature>div{padding:clamp(15px,4vw,24px)}
 }
 @media(max-width:480px){
  #activities .other-activities{display:block}
