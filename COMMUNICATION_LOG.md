@@ -77,3 +77,7 @@ The founder requested a Roblox Studio activity with original CGI on the homepage
 ## 2026-12-14 — Side-by-side activities
 
 Roblox Studio appears on the left and Create Your Own Storybook with AI on the right. Each full illustration sits above its title, question and description in all three languages. Below 640 px the cards stack in reading order so the captions remain legible. The activity links, signup flow and workshop details are unchanged.
+
+## 2026-12-14 — Wings of Tomorrow
+
+The founder selected the blue and teal glass wings and requested deployment. The public header, footer and account screens now use the same approved artwork. The browser tab uses the symbol alone. Activity cards and the workshop booking process are unchanged.
