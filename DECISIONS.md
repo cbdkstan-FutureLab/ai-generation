@@ -7,6 +7,7 @@
 | D-003 | 2026-11-19 | Do not attach `www.ai-generation.my` before founder approval. | Preview review remains separate from the official public domain. | Accepted |
 | D-004 | 2026-11-19 | Store project decisions, changes, and handoffs in the repository and GitHub issue/PR. | Creates an auditable trail of what was requested, changed, and approved. | Accepted |
 | D-005 | 2026-11-19 | Use the founder-created public repository `cbdkstan-FutureLab/ai-generation` as the standalone source of truth. | The owner created this repository publicly; avoid committing credentials or private member data and keep preview indexing disabled. | Accepted |
+| D-006 | 2026-12-14 | Describe the December AI Game Creator Workshop through Vibe Coding without naming products or prescribing game genres. | Keep the focus on the game each participant wants to create. | Accepted |
 
 ## Open decisions for the next phase
 

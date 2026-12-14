@@ -62,3 +62,6 @@ This file records material project instructions and implementation decisions. Gi
 - **Database and interaction direction discussed:** A proper member experience will require authentication and a database. Recommended evaluating one managed Postgres/Auth/Realtime backend; start with moderated topic discussions and comments, and defer direct messages between minors until safety controls are defined.
 - **Review state:** Committed to the existing design branch and open PR #4 for review. No merge, production deployment, or custom-domain change was performed.
 
+## 2026-12-14 — AI Game Creator Workshop
+
+The founder asked for a Vibe Coding introduction that leaves game ideas open and omits product names. The English, Chinese and Malay descriptions invite participants to describe a game, play it and change its rules. The public and RSVP checklists keep the laptop and parent account requirements, including a sign-in check before the workshop.
