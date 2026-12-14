@@ -37,14 +37,15 @@ const tiles=(d)=>`<div class="activity-grid">${d.activities.map(([title,summary]
 const activityFeature=(id,titleId,image,copy)=>`
  <article class="activity-feature" id="${id}" aria-labelledby="${titleId}">
   <img src="${image}" width="1200" height="675" alt="${esc(copy.alt)}" loading="lazy" decoding="async">
-  <div><h4 id="${titleId}">${esc(copy.title)}</h4>
-   <p class="activity-question">${esc(copy.hook)}</p>
-   <p>${esc(copy.description)}</p>
-  </div>
+  <h4 id="${titleId}">${esc(copy.title)}</h4>
+  <p class="activity-question">${esc(copy.hook)}</p>
+  <p>${esc(copy.description)}</p>
  </article>`;
 const moreActivities=d=>`<div class="sect-title other-activities" id="more-activities"><h3>${esc(d.moreActivities)}</h3><p>${esc(d.pending)}</p></div>
- ${activityFeature("ai-storybook","storybook-title","/activity-storybook-20261214.webp",d.storybook)}
- ${activityFeature("roblox-studio","roblox-studio-title","/activity-roblox-studio-20261214.webp",d.robloxStudio)}
+ <div class="activity-pair">
+  ${activityFeature("roblox-studio","roblox-studio-title","/activity-roblox-studio-20261214.webp",d.robloxStudio)}
+  ${activityFeature("ai-storybook","storybook-title","/activity-storybook-20261214.webp",d.storybook)}
+ </div>
  ${tiles(d)}`;
 const WORKSHOP_WAZE="https://www.waze.com/live-map/directions/my/selangor/rawang/gamuda-gardens-experience-gallery?to=place.ChIJ5Sf-8j9FzDERH9vd0IUxCzU";
 const WORKSHOP={"en":{"kicker":"Featured · Christmas workshop","summary":"Try Vibe Coding! Describe your game idea to AI in your own words. Play it, change the rules and see what happens!","trainer":"Lead trainer:","sat":"Sat, 19 Dec 2026","sun":"Sun, 20 Dec 2026","waze":"Open in Waze","careAlt":"Children and teens of different ages and backgrounds cheer together as they watch a shared screen."},"zh":{"kicker":"重点活动 · 圣诞工作坊","summary":"来试试 Vibe Coding！用自己的话告诉 AI 你想做一款怎样的游戏。亲手玩一玩，再改改规则，看看会发生什么！","trainer":"主讲老师：","sat":"2026 年 12 月 19 日（六）","sun":"2026 年 12 月 20 日（日）","waze":"用 Waze 导航","careAlt":"不同年龄、不同肤色的孩子和青少年一起看着同一个屏幕，开心地欢呼。"},"ms":{"kicker":"Aktiviti utama · Bengkel Krismas","summary":"Jom cuba Vibe Coding! Ceritakan idea permainan anda kepada AI dengan kata-kata sendiri. Cuba main, ubah peraturan dan lihat apa yang berlaku!","trainer":"Jurulatih utama:","sat":"Sabtu, 19 Dis 2026","sun":"Ahad, 20 Dis 2026","waze":"Buka dalam Waze","careAlt":"Kanak-kanak dan remaja pelbagai usia dan latar belakang bersorak sambil melihat skrin yang sama."}};

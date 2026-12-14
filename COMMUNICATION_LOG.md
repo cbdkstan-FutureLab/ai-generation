@@ -73,3 +73,7 @@ The founder requested a storybook activity in English, Chinese and Malay. Childr
 ## 2026-12-14 — Roblox Studio
 
 The founder requested a Roblox Studio activity with original CGI on the homepage. The new card follows the storybook in More Activities. It invites young creators to build and test a floating obstacle course in English, Chinese and Malay. Details are pending. The December workshop and its booking flow are unchanged.
+
+## 2026-12-14 — Side-by-side activities
+
+Roblox Studio appears on the left and Create Your Own Storybook with AI on the right. Each full illustration sits above its title, question and description in all three languages. Below 640 px the cards stack in reading order so the captions remain legible. The activity links, signup flow and workshop details are unchanged.
