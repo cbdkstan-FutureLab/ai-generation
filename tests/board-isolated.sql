@@ -357,6 +357,19 @@ begin
   assert test_board_feed_1214.resolve_check(tid,md5('Uncertain example'),false);
   assert test_board_feed_1214.community_board('feed',null,null,null,false)->'items'->0->>'state'='revise';
   assert not test_board_feed_1214.resolve_check(tid,md5('Uncertain example'),true);
+  -- Two independent member identities can see one another on the default feed.
+  perform set_config('test.board_actor',x::text,true);
+  r:=test_board_feed_1214.community_board('post',null,'Hello everyone!',null,true);
+  assert r->>'state'='live';
+  perform set_config('test.board_actor',y::text,true);
+  r:=test_board_feed_1214.community_board('feed',null,null,null,false);
+  assert r->'items'->0->>'mine'='false' and r->'items'->0->>'body'='Hello everyone!';
+  assert position('Uncertain example' in r::text)=0;
+  assert test_board_feed_1214.community_board('post',null,'Hello!',null,true)->>'state'='live';
+  perform set_config('test.board_actor',x::text,true);
+  r:=test_board_feed_1214.community_board('feed',null,null,null,false);
+  assert r->'items'->0->>'mine'='false' and r->'items'->0->>'body'='Hello!';
+  assert r->'items'->1->>'mine'='true' and r->'items'->1->>'body'='Hello everyone!';
 end $cases$;
 
 select 'passed' as board_tests;

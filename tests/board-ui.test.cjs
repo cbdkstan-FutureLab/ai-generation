@@ -50,6 +50,8 @@ const uiTest=async src=>{
    check(revisit.querySelector(".talk-body").textContent===message,"still present after returning");
    check(revisit.all().filter(el=>el.className==="talk-body").length===own.length+1,"pending and published together");
    const nav=revisit.querySelector(".talk-tabs");
+   check(nav.children[0].textContent===({en:"All posts",zh:"全部帖子",ms:"Semua hantaran"})[lang],"shared feed tab");
+   check(nav.children[0].attributes["aria-pressed"]==="true"&&revisit.all().some(e=>e.textContent==="<fake>"),"another author's post after returning");
    await nav.children[1].listeners.click();await tick();
    check(log.at(-1).op==="mine","My posts remains available");
   }
