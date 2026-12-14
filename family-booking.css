@@ -1,0 +1,33 @@
+[data-days]{margin:14px 0;line-height:1.42}
+.seat-grid,.seat-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seat-day{display:grid;align-content:start;gap:3px;min-width:0;background:#f1faf6;border:1px solid #abd9c5;padding:12px;border-radius:14px;color:#183d36}
+.seat-day span{font-size:.92rem;font-weight:650}
+.seat-day strong{font-size:clamp(1rem,1.6vw,1.22rem);color:#00634a}
+.seat-day small{font-size:.89rem}
+[data-days] .seat-limit,[data-workshop] .seat-limit{margin:9px 0 12px;font-size:.96rem;line-height:1.48;font-weight:600}
+.seat-action{padding:7px;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;color:#4b3290;font:inherit;font-size:.92rem;cursor:pointer}
+.seat-action:is(:hover,:focus-visible){color:#174838;background:#ddf4e6;border-radius:6px}
+[data-workshop] [hidden]{display:none!important}
+[data-workshop],.seat-item{overflow-wrap:anywhere}
+[data-workshop-form] fieldset{min-inline-size:0;border:1px solid #dad7ee;background:white;border-radius:12px;margin:16px 0;padding:12px 16px}
+[data-workshop-form] legend{font-weight:750;color:#422488}
+[data-workshop-form] .field{display:flex;flex-direction:column;gap:6px;min-width:0;margin:8px 0;font-size:1rem;line-height:1.35}
+[data-workshop-form] .seat-inputs{align-items:end}
+[data-workshop-form] .field :is(select,input){display:block;min-width:0;max-width:100%;width:100%;font:inherit;font-size:1rem;color:#183d36;border:1px solid #809d99;border-radius:8px;padding:8px;background:#fff;min-height:46px}
+[data-workshop-form] .field :is(input:read-only,select:disabled){background:#f2f5f5;opacity:1}
+.seat-consent{display:flex;align-items:flex-start;gap:10px;font-size:.96rem;line-height:1.55}
+.seat-consent input{flex:none;margin-top:3px;width:20px;height:20px;accent-color:#1d6541}
+[data-workshop-form] [role=alert]{color:#962537}
+.booking-receipt{background:#effbf6;border:1px solid #8dcaae;padding:16px 20px;border-radius:14px}
+.booking-receipt h3{font-size:1.1rem;margin:0 0 10px}
+.seat-item{border-top:1px solid #c3dfd5;padding-top:10px;line-height:1.6}
+.seat-item small{display:block}
+[data-workshop-status]:not(:empty){font-weight:700;scroll-margin-top:2rem}
+@media(max-width:600px){
+ .seat-inputs{grid-template-columns:1fr;gap:0}
+ .seat-day{padding:8px}
+ .seat-day span{font-size:.84rem}
+ [data-workshop-form] fieldset{padding:10px}
+ [data-workshop-form] .btn{width:100%;white-space:normal}
+}
+@media(max-width:370px){.seat-grid{grid-template-columns:1fr}}

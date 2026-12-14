@@ -58,7 +58,7 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
     const action=uri.searchParams.get("action");
     const callback=action==="confirm";
     if(headers["sec-fetch-site"]&&!["same-origin","none"].includes(headers["sec-fetch-site"])&&!callback) return reply(403,{error:"not_allowed"});
-    const methods={board:"POST",status:"GET",login:"POST",session:"GET",home:"GET",profile:"POST",children:"POST",logout:"POST",signup:"POST",confirm:"GET",workshop:"GET",reserve:"POST",cancel:"POST"};
+    const methods={availability:"GET",board:"POST",status:"GET",login:"POST",session:"GET",home:"GET",profile:"POST",children:"POST",logout:"POST",signup:"POST",confirm:"GET",workshop:"GET",reserve:"POST",cancel:"POST"};
     if(!Object.hasOwn(methods,action)||(!callback&&uri.searchParams.size!==1)) return reply(404,{error:"not_found"});
     if(req.method!==methods[action]) {
       res.setHeader("Allow",methods[action]); return reply(405,{error:"not_allowed"});
@@ -133,6 +133,11 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
     }
     const saved=readToken(headers.cookie);
     try {
+      if(action==="availability"){
+        if(!c.workshop)return reply(404,{error:"unavailable"});
+        const outcome=await workshopStore({action,request:upstream});
+        return reply(outcome.status,outcome.data);
+      }
       if(action==="status")return reply(200,{signup:c.signup,workshop:c.workshop,publicMail:c.signup&&c.publicMail});
       if(callback) {
         if(!c.signup) return reply(404,{error:"unavailable"});
@@ -165,7 +170,7 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
         return reply(200,{member:{email:user.email,profile:row,registeredAt:user.registeredAt,children,
           pending:row?null:user.pending}});
       }
-      const limit=["profile","children","signup","board"].includes(action)?8192:2048;
+      const limit=["profile","children","signup","board","reserve"].includes(action)?8192:2048;
       if(Number(headers["content-length"])>limit) return reply(413,{error:"invalid_request"});
       let body=req.body;
       if(typeof body==="string"&&Buffer.byteLength(body)<=limit) {try{body=JSON.parse(body);}catch{body=null;}}

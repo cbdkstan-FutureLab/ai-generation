@@ -9,8 +9,8 @@
    caption:"Trophy design preview",
    alt:"Pixel-style AI Generation trophies for second, first and third place in silver, gold and bronze.",
    parents:"Parent checklist",required:"Both items required",
-   laptop:"Bring your own laptop to the workshop.",
-   account:"Use your own email to set up an account for the workshop’s AI coding assistant. Before the workshop, check that you can sign in on your laptop.",
+   laptop:"Bring one laptop for each child attending.",
+   account:"Use your own email to set up an account for the workshop’s AI coding assistant. Before the workshop, check that you can sign in on each laptop.",
    guide:"Parents, please operate your own AI account while your child builds the game."
   },
   zh:{
@@ -20,8 +20,8 @@
    caption:"奖杯设计示意图",
    alt:"AI Generation 像素风奖杯，从左到右依次为银色亚军、金色冠军和铜色季军奖杯。",
    parents:"家长课前准备",required:"两项缺一不可",
-   laptop:"请自备笔记本电脑，并带到工作坊现场。",
-   account:"请家长用自己的邮箱注册工作坊所用的 AI 编程助手账号，并提前确认能在这台电脑上登录。",
+   laptop:"请为每位参加的孩子各带一台笔记本电脑。",
+   account:"请家长用自己的邮箱注册工作坊所用的 AI 编程助手账号，并提前确认能在每台电脑上登录。",
    guide:"上课时请家长本人操作 AI 账号，让孩子动手制作游戏。"
   },
   ms:{
@@ -31,8 +31,8 @@
    caption:"Ilustrasi reka bentuk trofi",
    alt:"Trofi AI Generation bergaya piksel untuk tempat kedua, pertama dan ketiga dalam warna perak, emas dan gangsa.",
    parents:"Senarai semak ibu bapa",required:"Kedua-duanya wajib",
-   laptop:"Bawa komputer riba sendiri ke bengkel.",
-   account:"Gunakan e-mel sendiri untuk mendaftar akaun pembantu pengekodan AI bagi bengkel ini. Sebelum bengkel, pastikan anda boleh log masuk pada komputer riba tersebut.",
+   laptop:"Bawa satu komputer riba untuk setiap anak yang hadir.",
+   account:"Gunakan e-mel sendiri untuk mendaftar akaun pembantu pengekodan AI bagi bengkel ini. Sebelum bengkel, pastikan anda boleh log masuk pada setiap komputer riba.",
    guide:"Ibu bapa diminta mengendalikan akaun AI sendiri semasa anak membina permainan."
   }
  };
