@@ -65,3 +65,7 @@ This file records material project instructions and implementation decisions. Gi
 ## 2026-12-14 — AI Game Creator Workshop
 
 The founder asked for a Vibe Coding introduction that leaves game ideas open and omits product names. The English, Chinese and Malay descriptions invite participants to describe a game, play it and change its rules. The public and RSVP checklists keep the laptop and parent account requirements, including a sign-in check before the workshop.
+
+## 2026-12-14 — More Activities
+
+The founder requested a storybook activity in English, Chinese and Malay. Children can continue the kitten’s adventure or invent a new story. AI guides the plot with questions, and young authors choose the ending and complete their own book. The illustration faces the children reading it. Activity details are still to come.
