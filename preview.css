@@ -19,7 +19,20 @@ body{line-height:1.48} h1,h2,h3,.title,.section h2,.card h1{font-family:ui-round
 .bar .primary-nav{justify-content:flex-end}
 .account-actions{display:flex;gap:9px;align-items:center;justify-content:flex-end;white-space:nowrap}
 .account-actions .language{margin:0;max-width:65px}
-.account-menu{position:relative;z-index:5}
+.account-menu,.contact-menu{position:relative;z-index:5}
+.contact-menu summary{width:max-content;font-size:.93rem;cursor:pointer;list-style:none}
+.contact-menu summary::-webkit-details-marker{display:none}
+.contact-menu summary::after{content:"";display:inline-block;width:.36em;height:.36em;margin:0 .15em .2em .55em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.contact-menu[open] summary::after{transform:translateY(.16em) rotate(225deg)}
+.contact-menu summary:hover,.contact-menu[open] summary{color:#376e56}
+.contact-menu summary:focus-visible{outline:2px solid #20644d;outline-offset:3px}
+.contact-email{position:absolute;top:calc(100% + 8px);right:0;padding:10px 12px;border:1px solid #cbded1;border-radius:12px;background:white;box-shadow:0 10px 26px #16352b28;color:#14532f;font-size:.9rem;font-weight:600;white-space:nowrap;cursor:text;-webkit-user-select:text;user-select:text}
+@media(max-width:980px){
+ /* The last item can wrap to the left edge. Keep the address under it and inside the nav. */
+ .contact-menu{flex:auto}
+ .contact-email{--width:min(13rem,94vw);width:var(--width);right:max(0px,100% - var(--width));text-align:center;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:760px){.contact-menu summary{font-size:.75rem}}
 .account-menu summary{list-style:none;cursor:pointer;border-radius:999px;padding:8px 13px;background:#14532f;color:white;font-size:.83rem;font-weight:750}
 .account-menu summary::-webkit-details-marker{display:none}
 .account-menu summary:hover{background:#0b4022}

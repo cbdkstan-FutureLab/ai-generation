@@ -59,8 +59,11 @@ function featuredWorkshop(){
 const talkNames={"en":"Member discussions","zh":"会员讨论区","ms":"Perbincangan ahli"};
 const enquiryEmail="hello@ai-generation.my";
 const contactLabels={en:"Contact Us",zh:"联系我们",ms:"Hubungi Kami"};
-const enquiryLink=label=>page==="home"?link("mailto:"+enquiryEmail,label):"";
-const nav=(d,w)=>`<a class="skip" href="#main">${esc(d.skip)}</a>${account.current?`<div class="member-welcome" role="status"><div class="wrap"><span>${account.current.name?esc(profileCopy().welcome)+"<bdi>"+esc(account.current.name)+"</bdi>":esc(profileCopy().hello)}</span>${account.current.name?"":btn("finish-profile",profileCopy().finish,"welcome-profile")}</div></div>`:""}<header class="mast"><div class="wrap bar"><a class="brand" href="/"><img src="/ai-generation-wings.webp" width="822" height="192" alt="AI Generation Community"></a><nav class="primary-nav" aria-label="${esc(d.nav[0])}">${link("/#about",w.about)}${link("/#activities",d.nav[1])}${link("/#announcements",d.announcements)}${link("/community",w.topic)}${enquiryLink(contactLabels[lang])}</nav><div class="account-actions"><select id="language" class="language" aria-label="English / 中文 / Bahasa Malaysia"><option value="en" ${lang==="en"?"selected":""}>EN</option><option value="zh" ${lang==="zh"?"selected":""}>中文</option><option value="ms" ${lang==="ms"?"selected":""}>BM</option></select><details class="account-menu"><summary>${esc(account.current?profileCopy().account:accountLabel[lang])}</summary><div class="account-links">${account.current?btn(account.current.name?"view-profile":"finish-profile",account.current.name?profileCopy().view:profileCopy().finish)+btn("sign-out",profileCopy().signout):link("/register",d.signup)+link("/login",d.login)}</div></details></div></div></header>`;
+const contactMenu=()=>page==="home"?`<details class="contact-menu" name="header-menu">
+ <summary>${esc(contactLabels[lang])}</summary>
+ <span class="contact-email">${esc(enquiryEmail)}</span>
+</details>`:"";
+const nav=(d,w)=>`<a class="skip" href="#main">${esc(d.skip)}</a>${account.current?`<div class="member-welcome" role="status"><div class="wrap"><span>${account.current.name?esc(profileCopy().welcome)+"<bdi>"+esc(account.current.name)+"</bdi>":esc(profileCopy().hello)}</span>${account.current.name?"":btn("finish-profile",profileCopy().finish,"welcome-profile")}</div></div>`:""}<header class="mast"><div class="wrap bar"><a class="brand" href="/"><img src="/ai-generation-wings.webp" width="822" height="192" alt="AI Generation Community"></a><nav class="primary-nav" aria-label="${esc(d.nav[0])}">${link("/#about",w.about)}${link("/#activities",d.nav[1])}${link("/#announcements",d.announcements)}${link("/community",w.topic)}${contactMenu()}</nav><div class="account-actions"><select id="language" class="language" aria-label="English / 中文 / Bahasa Malaysia"><option value="en" ${lang==="en"?"selected":""}>EN</option><option value="zh" ${lang==="zh"?"selected":""}>中文</option><option value="ms" ${lang==="ms"?"selected":""}>BM</option></select><details class="account-menu" name="header-menu"><summary>${esc(account.current?profileCopy().account:accountLabel[lang])}</summary><div class="account-links">${account.current?btn(account.current.name?"view-profile":"finish-profile",account.current.name?profileCopy().view:profileCopy().finish)+btn("sign-out",profileCopy().signout):link("/register",d.signup)+link("/login",d.login)}</div></details></div></div></header>`;
 const SITE_VERSION="2026.12.15";
 const FOOTER_COPY={
 en:["All rights reserved.","Website version","Disclaimer","This website is for learning and general information. Event details may change. Third-party materials remain the property of their respective owners."],
@@ -69,7 +72,7 @@ ms:["Hak cipta terpelihara.","Versi laman web","Penafian","Laman web ini untuk p
 };
 const foot=(d)=>{
  const [rights,version,label,notice]=FOOTER_COPY[lang];
- return `<footer class="footer"><div class="wrap"><div class="footer-brand"><img src="/ai-generation-wings.webp" width="822" height="192" alt="AI Generation Community"><p class="footer-meta">© 2026 AI Generation Community. ${esc(rights)} <span>${esc(version)} ${SITE_VERSION}</span></p></div><div class="link-row">${enquiryLink(enquiryEmail)}${account.current?btn("sign-out",profileCopy().signout):link("/login",d.login)}${link("/privacy",d.privacy)}${link("/rules",d.rules)}</div><p class="footer-disclaimer"><strong>${esc(label)}:</strong> ${esc(notice)}</p></div></footer>`;
+ return `<footer class="footer"><div class="wrap"><div class="footer-brand"><img src="/ai-generation-wings.webp" width="822" height="192" alt="AI Generation Community"><p class="footer-meta">© 2026 AI Generation Community. ${esc(rights)} <span>${esc(version)} ${SITE_VERSION}</span></p></div><div class="link-row">${page==="home"?`<span>${esc(enquiryEmail)}</span>`:""}${account.current?btn("sign-out",profileCopy().signout):link("/login",d.login)}${link("/privacy",d.privacy)}${link("/rules",d.rules)}</div><p class="footer-disclaimer"><strong>${esc(label)}:</strong> ${esc(notice)}</p></div></footer>`;
 };
 const form=(d,w)=>`<section class="formpage"><div class="wrap form-layout"><aside class="form-art"><img src="/community-workshop.webp" alt="" width="1000" height="1200"></aside><div class="card"><h1>${esc(page==="login"?w.welcome:w.registration)}</h1><p>${esc(page==="login"?w.loginSub:w.registerSub)}</p><p class="notice" id="unavailable">${esc(w.unavailable)}</p><div class="field"><label for="email">${esc(w.email)}</label><input id="email" type="email" disabled aria-describedby="unavailable"></div><div class="field"><label for="password">${esc(w.pw)}</label><input id="password" type="password" disabled aria-describedby="unavailable"></div>${page==="register"?`<p class="small">${link("/rules",d.rules)} · ${link("/privacy",d.privacy)}</p>`:""}<button class="btn submit" disabled>${esc(page==="login"?d.login:d.signup)}</button><p class="small form-link">${link(page==="login"?"/register":"/login",page==="login"?d.signup:d.login)}</p><p class="small guardian">${esc(w.guide)}</p></div></div></section>`;
 // Keep section links and keyboard focus below the greeting, even when names wrap.
@@ -124,6 +127,19 @@ function update(user){
  $("#slideText").setAttribute("aria-live",user?"polite":"off");$("#slideTitle").textContent=title;$("#slideDescription").textContent=desc;
  box.querySelectorAll(".dot").forEach((v,i)=>v.setAttribute("aria-current",String(i===slide)));
  const p=$("#pause");if(!p)return;p.textContent=(paused||m.matches)?"▶":"Ⅱ";p.setAttribute("aria-label",(paused||m.matches)?d.play:d.pause);p.disabled=m.matches;p.setAttribute("aria-pressed",String(paused||m.matches));
+}
+if(page==="home"){
+ const closeContactOutside=e=>{
+  const menu=$(".contact-menu[open]");
+  if(menu&&!menu.contains(e.target))menu.open=false;
+ };
+ document.addEventListener("click",closeContactOutside);
+ document.addEventListener("focusin",closeContactOutside);
+ document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  const menu=$(".contact-menu[open]");
+  if(menu){menu.open=false;menu.querySelector("summary").focus();}
+ });
 }
 root.addEventListener("click",e=>{
  const b=e.target.closest("[data-act]"); if(!b||b.disabled)return;
