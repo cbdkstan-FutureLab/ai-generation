@@ -1,6 +1,5 @@
 "use strict";
 const {randomBytes,createHash}=require("node:crypto");
-const {workshopStore}=require("../lib/workshop-store.js");
 const {boardArgs}=require("../lib/community-board.js");
 const drafts=require("../lib/family-draft.js");
 const profiles=require("../profile-fields.js");
@@ -28,7 +27,7 @@ function config(e) {
   if(e.VERCEL_ENV!=="production"||e.AIGEN_LIVE_AUTH!=="enabled") return null;
   const url=e.AIGEN_SUPABASE_URL||"", key=e.AIGEN_SUPABASE_PUBLISHABLE_KEY||"";
   if(createHash("sha256").update(url).digest("hex")!==PROJECT_FINGERPRINT||!/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(key)) return null;
-  return {url,key,host:"www.ai-generation.my",signup:e.AIGEN_LIVE_SIGNUP==="enabled",workshop:e.AIGEN_WORKSHOP_RSVP==="enabled",publicMail:e.AIGEN_MAIL_DELIVERY==="verified"};
+  return {url,key,host:"www.ai-generation.my",signup:e.AIGEN_LIVE_SIGNUP==="enabled",publicMail:e.AIGEN_MAIL_DELIVERY==="verified"};
 }
 function cookieValue(value,seconds) {
   return COOKIE+"="+value+"; Path=/; Max-Age="+seconds+"; Secure; HttpOnly; SameSite=Strict";
@@ -58,7 +57,9 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
     const action=uri.searchParams.get("action");
     const callback=action==="confirm";
     if(headers["sec-fetch-site"]&&!["same-origin","none"].includes(headers["sec-fetch-site"])&&!callback) return reply(403,{error:"not_allowed"});
-    const methods={availability:"GET",board:"POST",status:"GET",login:"POST",session:"GET",home:"GET",profile:"POST",children:"POST",logout:"POST",signup:"POST",confirm:"GET",workshop:"GET",reserve:"POST",cancel:"POST"};
+    // Workshop registration is managed off site. Old tabs must not read availability or submit changes.
+    if(["reserve","cancel","workshop","availability"].includes(action))return reply(410,{error:"closed"});
+    const methods={board:"POST",status:"GET",login:"POST",session:"GET",home:"GET",profile:"POST",children:"POST",logout:"POST",signup:"POST",confirm:"GET"};
     if(!Object.hasOwn(methods,action)||(!callback&&uri.searchParams.size!==1)) return reply(404,{error:"not_found"});
     if(req.method!==methods[action]) {
       res.setHeader("Allow",methods[action]); return reply(405,{error:"not_allowed"});
@@ -133,12 +134,7 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
     }
     const saved=readToken(headers.cookie);
     try {
-      if(action==="availability"){
-        if(!c.workshop)return reply(404,{error:"unavailable"});
-        const outcome=await workshopStore({action,request:upstream});
-        return reply(outcome.status,outcome.data);
-      }
-      if(action==="status")return reply(200,{signup:c.signup,workshop:c.workshop,publicMail:c.signup&&c.publicMail});
+      if(action==="status")return reply(200,{signup:c.signup,workshop:false,publicMail:c.signup&&c.publicMail});
       if(callback) {
         if(!c.signup) return reply(404,{error:"unavailable"});
         const code=uri.searchParams.get("code"), flow=uri.searchParams.get("flow"), verifier=pkceValue(headers.cookie,flow);
@@ -170,7 +166,7 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
         return reply(200,{member:{email:user.email,profile:row,registeredAt:user.registeredAt,children,
           pending:row?null:user.pending}});
       }
-      const limit=["profile","children","signup","board","reserve"].includes(action)?8192:2048;
+      const limit=["profile","children","signup","board"].includes(action)?8192:2048;
       if(Number(headers["content-length"])>limit) return reply(413,{error:"invalid_request"});
       let body=req.body;
       if(typeof body==="string"&&Buffer.byteLength(body)<=limit) {try{body=JSON.parse(body);}catch{body=null;}}
@@ -234,15 +230,6 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
         }
         if(user.pending)await clearPending(saved);
         return reply(200,{name:profile.full_name},null,user.draftKey?drafts.clear:null);
-      }
-      if(["workshop","reserve","cancel"].includes(action)) {
-        if(!c.workshop) return reply(404,{error:"unavailable"});
-        const guardian=saved?await member(saved):null;
-        if(!guardian) return reply(401,{error:"sign_in_required"},["",0]);
-        const profile=await readProfile(guardian,saved);
-        if(profile?.account_type!=="parent")return reply(403,{error:"parent_required"});
-        const outcome=await workshopStore({action,id:guardian.id,body,request:(path,opts)=>upstream(path,{...opts,token:saved})});
-        return reply(outcome.status,outcome.data);
       }
       const email=typeof body?.email==="string"&&body.email.length<=256?address(body.email):"";
       const password=body?.password;

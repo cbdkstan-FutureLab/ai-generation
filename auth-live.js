@@ -3,28 +3,17 @@ const I={"en":{"locale":"en-MY","home":"Home","rules":"Community Rules","privacy
 const root=document.querySelector("[data-app]"),page=document.body.dataset.page;
 document.body.classList?.add("auth-context");
 if(!root||!["login","register","member"].includes(page))return;
-// Old bookmarks return to the same home as password sign-in. Preserve the gated workshop view.
-if(page==="member"&&location.hash!=="#workshop"){location.replace("/");return;}
+// Old workshop bookmarks now lead directly to the public programme.
+const nextView=new URLSearchParams(location.search||"").get("next");
+if(page==="member"||page==="login"&&nextView==="workshop"){
+ const event=location.hash==="#workshop"||nextView==="workshop";
+ location.replace(event?"/#ai-game-creator-workshop":"/");
+ return;
+}
 const profileUI=window.accountUI;
 const resumeSetup=page==="login"&&new URLSearchParams(location.search||"").get("setup")==="1";
-const nextView=new URLSearchParams(location.search||"").get("next");
-const returnPath=nextView==="workshop"?"/member#workshop":nextView==="community"?"/community":"/";
-const bookingInfo={
- en:{title:"Workshop booking",gate:"Workshop seats are for AI Generation members only. Join for free as a parent or guardian, or sign in to reserve.",free:"Join for free",parent:"A completed parent account is required for this workshop.",other:"This student has a booking on the other day. Cancel it before switching days.",closed:"Bookings have closed.",again:"Sign in to book",venue:"Gamuda Gardens Experience Gallery · Ages 10–15 · Choose one day only"},
- zh:{title:"工作坊报名",gate:"工作坊仅限 AI Generation 会员预约。请家长或监护人先免费注册，已有账号请登录。",free:"免费加入社群",parent:"请先以家长身份完成会员登记，再为孩子预约。",other:"这名孩子已经预约了另一天。请先取消原预约，再改选日期。",closed:"报名已结束。",again:"登录后预约",venue:"Gamuda Gardens Experience Gallery · 10–15 岁 · 任选一天"},
- ms:{title:"Tempahan bengkel",gate:"Tempahan bengkel khas untuk ahli AI Generation. Sertai secara percuma sebagai ibu bapa atau penjaga, atau log masuk untuk menempah.",free:"Sertai secara percuma",parent:"Lengkapkan pendaftaran sebagai ibu bapa untuk membuat tempahan.",other:"Pelajar ini telah menempah hari lain. Batalkan tempahan asal untuk menukar hari.",closed:"Pendaftaran telah ditutup.",again:"Log masuk untuk menempah",venue:"Gamuda Gardens Experience Gallery · Umur 10–15 · Pilih satu hari sahaja"}
-};
-async function loadWorkshop(id,notice="",refreshOnly=false){
- const scope=$("[data-workshop]");
- if(!scope||!current)return;
- if(refreshOnly&&scope.querySelector("[data-days]")){
-   await window.paintSeats(scope.querySelector("[data-days]"),lang);
-   return;
- }
- await window.mountBooking(scope,lang,api,()=>scope.isConnected&&!!current&&id===version,bookingInfo[lang],I[lang]);
-}
-let lang="en",current=null,version=0,timer=0,exitPending=false;
-lang=window.visitLanguage?.read()||"en";
+const returnPath=nextView==="community"?"/community":"/";
+let lang=window.visitLanguage?.read()||"en";
 const $=s=>root.querySelector(s);
 function status(key){
  const e=$("[data-status]");
@@ -135,16 +124,14 @@ const gardenAlt={
  ms:"Seorang anak dan ibunya menggunakan sensor untuk mengukur kelembapan tanah dalam pasu."
 };
 function view(previous=null,household=null){
- const d=I[lang],title=page==="member"?bookingInfo[lang].title:d[page];
+ const d=I[lang],title=d[page];
  document.documentElement.lang=d.locale;document.title=title+" · AI Generation Community";
  const links='<a href="/">'+d.home+'</a> <a href="/rules">'+d.rules+'</a> <a href="/privacy">'+d.privacy+'</a>';
- const login=page==="member"?'<p>'+bookingInfo[lang].gate+'</p><a class="btn" href="/login?next=workshop">'+bookingInfo[lang].again+'</a> <a class="btn alt" href="/register">'+bookingInfo[lang].free+'</a>':'<a class="btn alt" href="/login">'+d.login+'</a>';
- let body='<h1>'+title+'</h1>'+(page==="register"?'<p class="profile-resume"><a href="/?setup=1">'+profileUI.text[lang].resume+' →</a></p><p class="trial-note" role="status" hidden>'+signupCopy[lang].trial+'</p>':page==="login"?'<p>'+(resumeSetup?profileUI.text[lang].continueSetup:nextView==="workshop"?bookingInfo[lang].gate:d.gate)+'</p>':'');
- if(page==="login"&&nextView==="workshop")body+='<p><a class="btn alt" href="/register">'+bookingInfo[lang].free+' →</a></p>';
- if(page==="login")body+='<form data-login method="post" action="/api/auth-live?action=login"><div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" maxlength="72" autocomplete="current-password" required></div><button class="btn" type="submit" disabled>'+d.submit+'</button></form>'+(nextView==="workshop"?"":'<p class="small"><a href="/register">'+d.register+'</a></p>');
+ const login='<a class="btn alt" href="/login">'+d.login+'</a>';
+ let body='<h1>'+title+'</h1>'+(page==="register"?'<p class="profile-resume"><a href="/?setup=1">'+profileUI.text[lang].resume+' →</a></p><p class="trial-note" role="status" hidden>'+signupCopy[lang].trial+'</p>':page==="login"?'<p>'+(resumeSetup?profileUI.text[lang].continueSetup:d.gate)+'</p>':'');
+ if(page==="login")body+='<form data-login method="post" action="/api/auth-live?action=login"><div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" maxlength="72" autocomplete="current-password" required></div><button class="btn" type="submit" disabled>'+d.submit+'</button></form><p class="small"><a href="/register">'+d.register+'</a></p>';
  if(page==="register")body+='<form data-signup method="post" action="/api/auth-live?action=signup">'+profileUI.fields(lang)+'<div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required><div class="signup-email-error" id="signup-email-error" role="alert" hidden><span>'+emailConflict[lang]+'</span> <a href="/login">'+d.login+' →</a></div></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="pw-hint" required><small id="pw-hint">'+d.hint+'</small></div><div class="field"><label><input id="accept" type="checkbox" required> '+d.consent+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><button class="btn" type="submit" disabled>'+d.create+'</button></form>'+login;
- if(page==="member")body+='<div data-private hidden><p><strong data-alias></strong></p><p><a href="/#ai-game-creator-workshop">'+d.events+'</a></p><section data-workshop hidden></section><button class="btn alt" type="button" data-exit>'+d.leave+'</button></div><span data-sign-in>'+login+'</span>';
- root.innerHTML='<header class="mast"><div class="wrap bar"><a class="brand" href="/"><img src="/ai-generation-wings.webp" width="822" height="192" alt="AI Generation Community"></a><nav aria-label="AI Generation Community">'+links+'<label><select id="language" class="language" aria-label="English / 中文 / Bahasa Malaysia"><option value="en">EN</option><option value="zh">中文</option><option value="ms">BM</option></select></label></nav></div></header><main class="formpage"><section class="wrap '+(page!=="member"?"form-layout":"")+'">'+(page!=="member"?'<aside class="form-art"><img src="/family-smart-garden.webp" alt="'+gardenAlt[lang]+'" width="1024" height="1536" fetchpriority="high"></aside>':"")+'<article class="card">'+body+'<p class="small" role="status" aria-live="polite" data-status></p></article></section></main>';
+ root.innerHTML='<header class="mast"><div class="wrap bar"><a class="brand" href="/"><img src="/ai-generation-wings.webp" width="822" height="192" alt="AI Generation Community"></a><nav aria-label="AI Generation Community">'+links+'<label><select id="language" class="language" aria-label="English / 中文 / Bahasa Malaysia"><option value="en">EN</option><option value="zh">中文</option><option value="ms">BM</option></select></label></nav></div></header><main class="formpage"><section class="wrap form-layout"><aside class="form-art"><img src="/family-smart-garden.webp" alt="'+gardenAlt[lang]+'" width="1024" height="1536" fetchpriority="high"></aside><article class="card">'+body+'<p class="small" role="status" aria-live="polite" data-status></p></article></section></main>';
  $("#language").value=lang;
  $("#language").addEventListener("change",event=>{if(!Object.hasOwn(I,event.target.value))return;
  const draft=page==="register"?profileUI.values($("[data-signup]")):null;
@@ -154,7 +141,7 @@ function view(previous=null,household=null){
  lang=event.target.value;window.visitLanguage?.select(lang);view(draft,household);
  if($("#email"))$("#email").value=email;
  if(warned)markEmailConflict($("#email"),true);
- $("#language").focus();if(page==="member"&&!exitPending){showPrivate(null);refresh();}});
+ $("#language").focus();});
  if(page==="login"){
    $("[data-login]").addEventListener("submit",signIn);
    const confirmation=new URLSearchParams(location.search||"").get("confirmation");
@@ -176,8 +163,7 @@ function view(previous=null,household=null){
    registration.addEventListener("submit",signIn);
    registration.noValidate=true;
  }
- if(page!=="member") {
-  const button=$('button[type="submit"]');
+ const button=$('button[type="submit"]');
    async function checkAccess(){
      const signup=page==="register";
      button.disabled=true;
@@ -213,13 +199,7 @@ function view(previous=null,household=null){
        status("down");
      }
    }
-   checkAccess();
- }
- if(page==="member")$("[data-exit]").addEventListener("click",signOut);
-}
-function showPrivate(member){
- current=member; const scope=$("[data-private]"),alias=$("[data-alias]"),entrance=$("[data-sign-in]");
- if(scope){scope.hidden=!current;alias.textContent=current?.email||"";entrance.hidden=!!current;if(!current)$("[data-workshop]")?.replaceChildren();}
+ checkAccess();
 }
 async function signIn(ev){
  ev.preventDefault();
@@ -276,31 +256,5 @@ async function signIn(ev){
    }
  }
 }
-async function refresh(){
- if(page!=="member"||document.hidden||exitPending)return;
- const wasVisible=!!current;const id=++version;clearTimeout(timer);if(!wasVisible)status("pending");
- try{
-   const r=await api("session");
-   if(id!==version)return;
-   if(!r.ok){showPrivate(null);status(r.status===401?"unsigned":"down");return;}
-   const answer=await r.json();
-   if(id!==version)return;
-   if(typeof answer?.member?.email!=="string"||!answer.member.email){status("down");return;}
-   if(wasVisible&&current.email!==answer.member.email)showPrivate(null);
-   showPrivate({email:answer.member.email});status(null);await loadWorkshop(id,"",wasVisible);
-   timer=setTimeout(refresh,60000);
- }catch{if(id===version){showPrivate(null);status("down");}}
-}
-async function signOut(){
- const before=current;exitPending=true;++version;clearTimeout(timer);showPrivate(null);
- try {const r=await api("logout",{});if(!r.ok)throw new Error();location.replace("/login");}
- catch{exitPending=false;showPrivate(before);status("signoutError");timer=setTimeout(refresh,60000);}
-}
 view();
-if(page==="member"){
- addEventListener("pageshow",refresh);
- addEventListener("pagehide",()=>{++version;clearTimeout(timer);showPrivate(null);});
- document.addEventListener("visibilitychange",()=>{if(document.hidden){++version;clearTimeout(timer);showPrivate(null);}else refresh();});
- if(document.readyState==="complete")refresh();
-}
 })();
