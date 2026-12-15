@@ -178,3 +178,54 @@
  .edm-schedule dl{gap:10px}
 }
 @media(forced-colors:active){#workshop-title span{color:CanvasText;-webkit-text-stroke:0;filter:none}.game-edm .edm-box{border-color:CanvasText}}
+
+/* The illustration stays still when the visitor asks for reduced motion. */
+.edm-robot{z-index:0}
+.edm-pitch,#workshop-title{position:relative;z-index:1}
+.coach-scene{position:relative;pointer-events:none}
+.coach-scene img{width:100%;display:block;height:auto}
+.game-edm .coach-scene svg{position:absolute;top:0;left:0;width:100%;height:100%;display:none}
+.coach-hearts{display:none}
+@media screen and (prefers-reduced-motion:no-preference){
+ .game-edm .coach-scene svg{display:block}
+ .coach-scene{transition:transform .42s cubic-bezier(.18,.85,.3,1.4)}
+ .edm-robot:hover .coach-scene,.edm-robot.is-happy .coach-scene{transform:translateY(-1.4%) scale(1.045)}
+ .coach-gaze{transform:translate(var(--look-x,0px),var(--look-y,0px));transition:transform .14s ease-out;filter:drop-shadow(0 0 4px #5cfbffad)}
+ .coach-eyes,.coach-hearts,.coach-smile,.coach-stars path,.coach-signal{transform-box:fill-box;transform-origin:center}
+ .coach-eyes{animation:coach-blink 4.8s infinite}
+ .coach-smile{transition:transform .25s}
+ .edm-robot:hover .coach-smile,.edm-robot.is-happy .coach-smile{transform:scale(1.26,1.48)}
+ .is-happy .coach-eyes{display:none}
+ .is-happy .coach-hearts{display:block;animation:coach-pop .42s ease-out}
+ .coach-trail{stroke-dasharray:32 168;animation:coach-trace 3.2s linear infinite;filter:drop-shadow(0 0 4px #f086ff)}
+ .coach-code{stroke-dasharray:12 28;animation:coach-trace 5s linear infinite}
+ .coach-signal{animation:coach-ping 2.2s ease-out infinite}
+ .coach-stars path{animation:coach-spark 2.6s ease-in-out infinite}
+ .coach-stars path:nth-child(2){animation-delay:-.84s}
+ .coach-stars path:nth-child(3){animation-delay:-1.7s}
+ @keyframes coach-blink{0%,30%,34%,77%,81%,100%{transform:scaleY(1)}32%,79%{transform:scaleY(.075)}}
+ @keyframes coach-pop{0%{transform:scale(.25)}52%{transform:scale(1.25)}100%{transform:scale(1)}}
+ @keyframes coach-trace{to{stroke-dashoffset:-200}}
+ @keyframes coach-ping{0%{opacity:0;transform:scale(.8)}12%{opacity:.95}80%,100%{opacity:0;transform:scale(3.4)}}
+ @keyframes coach-spark{0%,100%{opacity:.12;transform:scale(.5)}50%{opacity:1;transform:scale(1.32);filter:drop-shadow(0 0 5px white)}}
+
+ .game-edm .edm-box{
+  position:relative;transition:transform .36s cubic-bezier(.2,.82,.25,1.25),box-shadow .3s,filter .18s;
+  transform-style:preserve-3d;
+ }
+ .edm-box::after{
+  content:"";position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse 68% 110% at var(--shine-x,50%) var(--shine-y,30%),#ffffff2b,transparent 86%);
+  opacity:0;transition:opacity .2s;
+ }
+ .game-edm .edm-box.is-tilted{
+  z-index:2;transform:perspective(950px) translateY(-4px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1.026);
+  transition:transform .13s ease-out,box-shadow .18s,filter .18s;
+  box-shadow:0 14px 21px #05001d88,0 0 21px var(--glow),0 0 6px var(--edge),inset 0 0 18px var(--glow);
+ }
+ .edm-box.is-tilted::after{opacity:1}
+ .edm-box>svg,.edm-box>b{transition:transform .27s ease-out}
+ .edm-box.is-tilted>svg,.edm-box.is-tilted>b{transform:translateZ(17px) scale(1.055) rotate(-4deg)}
+ .edm-learning li svg{transition:transform .3s ease-out,filter .25s}
+ .edm-learning li:hover svg{transform:perspective(280px) translateY(-5px) rotateY(-22deg) scale(1.13);filter:drop-shadow(0 0 8px #8bdcff)}
+}
