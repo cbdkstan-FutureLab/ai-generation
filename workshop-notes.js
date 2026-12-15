@@ -48,7 +48,7 @@
   const t=copy[lang]||copy.en;
   return `<article class="event-edm" id="ai-game-creator-workshop" aria-label="AI Game Creator Workshop">
    <div class="event-art">
-    <img width="1391" height="1400" src="/workshop-edm-programme.webp" alt="Gamuda Gardens · Gamuda Land · AI Game Creator Workshop · Desmond Tay · ${t.date} · ${t.when} · Gamuda Gardens Experience Gallery · ${t.fee}">
+    <img width="1391" height="1281" src="/workshop-edm-programme.webp?v=1215venue" alt="AI Game Creator Workshop · Desmond Tay · ${t.date} · ${t.when} · Gamuda Gardens Experience Gallery · ${t.fee}">
     <div class="event-art-base"><img src="/workshop-edm-family.webp" alt="" width="841" height="200"></div>
    </div>
    <details class="event-transcript">
