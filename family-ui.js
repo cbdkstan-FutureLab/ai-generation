@@ -47,11 +47,7 @@ function summary(el,lang,member){
  field(u.full_name,profile.full_name);
  field(u.gender,u.genders[window.accountFields.genders.indexOf(profile.gender)]||"—");
  field(u.age_group,profile.age_group);field(u.area,profile.area);
- field(u.mobile,profile.mobile);
- if(member.cardId){
-   field(({en:"Member ID",zh:"会员编号",ms:"ID ahli"})[lang],member.cardId);
-   field(({en:"Contact email (unverified)",zh:"联系邮箱（未验证）",ms:"E-mel untuk dihubungi (belum disahkan)"})[lang],member.contact||"—");
- }else field(u.email,member.email);
+ field(u.mobile,profile.mobile);field(u.email,member.email);
  if(member.registeredAt)field(t.adult,date(member.registeredAt,lang));
  el.append(list);
  const members=member.children||[];
@@ -81,7 +77,7 @@ function mount(form,lang,member=null,draft=null){
   '<div data-additions></div><div data-confirm><label class="family-consent"><input type="checkbox" required><span>'+t.consent+'</span></label>'+
   '<p class="family-hint"><a href="/rules" target="_blank" rel="noopener">'+({en:"Community Rules",zh:"社群守则",ms:"Peraturan Komuniti"})[lang]+'</a> · '+
   '<a href="/privacy" target="_blank" rel="noopener">'+window.accountUI.text[lang].notice+'</a></p>'+
-  (member||form.hasAttribute('data-card')?'':'<p class="family-hint">'+t.draft+'</p>')+'</div>';
+  (member?'':'<p class="family-hint">'+t.draft+'</p>')+'</div>';
  const select=box.querySelector("select"),rows=box.querySelector("[data-additions]");
  const confirm=box.querySelector("[data-confirm]"),check=confirm.querySelector("input");
  const isParent=()=>adding||form.querySelector('input[name="account_type"]:checked')?.value==="parent";

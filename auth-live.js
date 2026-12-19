@@ -10,86 +10,6 @@ if(page==="member"||page==="login"&&nextView==="workshop"){
  location.replace(event?"/#ai-game-creator-workshop":"/");
  return;
 }
-const cardMatch=page==="register"&&/^#join=((AG[0-9]{8})\.[a-zA-Z0-9_-]{24})$/.exec(location.hash);
-const loginMatch=page==="login"&&/^#id=(AG[0-9]{8})$/.exec(location.hash);
-const cardId=cardMatch?.[2]||"",loginId=loginMatch?.[1]||"";
-if(cardId||loginId)history.replaceState(null,"",location.pathname+location.search);
-const cardCopy={
- en:{
-  title:"Join as a parent",id:"Member ID",login:"Email or member ID",contact:"Parent’s contact email",
-  hint:"Keep this card. Sign in with the ID above and your new password. Your contact email is not verified or used for sign-in.",
-  enter:"Already activated? Sign in",start:"Join and sign in",show:"Show password",hide:"Hide password",
-  gate:"Use your account email or the member ID on your family card.",
-  deny:"Check the email or member ID and password. Email accounts also need email confirmation.",
-  limited:"New email accounts are limited to the project team. Workshop parents can scan a family card from the welcome desk. Existing members can sign in.",
-  stop:"This card is invalid or activation has ended. Ask the welcome desk for help. Already joined? Sign in with your ID.",
-  retry:"Registration could not be confirmed. Sign in with your member ID and password first. If that fails, scan the same card again.",
-  wait:"Please wait a few minutes and try again with the same card.",saved:"Account created. Signing you in…",
-  used:"This card has already been activated. Sign in with the member ID on your card and your password.",
-  done:"Your account was created. Sign in with your member ID and the password you just set.",back:"Sign in with my ID",signing:"Signing in…"
- },
- zh:{
-  title:"家长入会",id:"会员编号",login:"邮箱或会员编号",contact:"家长联系邮箱",
-  hint:"请保留这张卡。今后用上方会员编号和自设密码登录。联系邮箱未经验证，不用于登录。",
-  enter:"已开通？直接登录",start:"注册并登录",show:"显示密码",hide:"隐藏密码",
-  gate:"请输入注册邮箱或家庭卡上的会员编号。",deny:"请核对邮箱或会员编号及密码。用邮箱注册的账号还需验证邮箱。",
-  limited:"邮箱注册暂限项目团队。工作坊家长请向接待处领取家庭卡并扫码，已有会员可直接登录。",
-  stop:"卡片无效或已过开通时间，请联系接待处。已注册的家长可用会员编号登录。",
-  retry:"未能确认注册结果，请先用会员编号和密码登录。若登录失败，再扫描同一张卡。",
-  wait:"操作过于频繁，请稍等几分钟后用同一张卡重试。",saved:"账号已创建，正在登录…",
-  used:"这张卡已经开通。请用卡上的会员编号和你设置的密码登录。",
-  done:"账号已开通。请使用会员编号和刚设置的密码登录。",back:"使用会员编号登录",signing:"正在登录…"
- },
- ms:{
-  title:"Daftar sebagai ibu bapa",id:"ID ahli",login:"E-mel atau ID ahli",contact:"E-mel ibu bapa untuk dihubungi",
-  hint:"Simpan kad ini. Log masuk dengan ID di atas dan kata laluan baharu. E-mel anda tidak disahkan dan tidak digunakan untuk log masuk.",
-  enter:"Sudah aktif? Log masuk",start:"Daftar dan log masuk",show:"Tunjukkan kata laluan",hide:"Sembunyikan kata laluan",
-  gate:"Gunakan e-mel akaun atau ID ahli pada kad keluarga anda.",
-  deny:"Semak e-mel atau ID ahli serta kata laluan. Akaun e-mel perlu disahkan dahulu.",
-  limited:"Pendaftaran e-mel terhad kepada pasukan projek. Ibu bapa boleh mengimbas kad keluarga dari kaunter bengkel. Ahli sedia ada boleh log masuk.",
-  stop:"Kad tidak sah atau tempoh pengaktifan telah tamat. Sila ke kaunter. Jika sudah berdaftar, log masuk dengan ID ahli.",
-  retry:"Pendaftaran belum dapat disahkan. Cuba log masuk dengan ID ahli dan kata laluan dahulu. Jika gagal, imbas semula kad yang sama.",
-  wait:"Tunggu beberapa minit dan cuba lagi dengan kad yang sama.",saved:"Akaun telah dibuat. Sedang log masuk…",
-  used:"Kad ini sudah diaktifkan. Log masuk dengan ID ahli pada kad dan kata laluan anda.",
-  done:"Akaun telah dibuat. Log masuk menggunakan ID ahli dan kata laluan baharu anda.",back:"Log masuk dengan ID ahli",signing:"Sedang log masuk…"
- }
-};
-function cardNotice(key,link=false){
- const label=cardCopy[lang],n=$("[data-status]");
- n.textContent=label[key];
- n.dataset.result=key==="saved"?"pending":"error";
- if(link){
-   const a=document.createElement("a");
-   a.href="/login#id="+cardId;a.textContent=label.back+" →";n.append(" ",a);
- }
- n.focus({preventScroll:true});n.scrollIntoView({block:"center"});
-}
-async function claimCard(pair){
- const password=pair.password;
- let created=false;
- try{
-   const r=await api("claim",{...pair,card:cardMatch[1]});
-   const result=await r.json().catch(()=>({}));
-   if(r.status===201&&result.created){
-     created=true;
-     cardNotice("saved");
-     const signed=await api("login",{email:cardId,password});
-     if(signed.ok){
-       const data=await signed.json();
-       location.replace(data.setup?"/?setup=family":"/");return;
-     }
-     cardNotice("done",true);return;
-   }
-   if(result.error==="signed_in"){location.replace("/");return;}
-   if(r.status===409){cardNotice("used",true);return;}
-   if(r.status===410){cardNotice("stop",true);return;}
-   if(r.status===429){cardNotice("wait");return;}
-   if(result.error==="password_policy")return fieldProblem($("#password"),signupCopy[lang].password);
-   if(result.error==="invalid_family")return fieldProblem($("#family-total"),window.familyUI.labels[lang].invalid);
-   if(r.status===400)return fieldProblem($("#email"),signupCopy[lang].email);
-   cardNotice("retry",true);
- }catch{cardNotice(created?"done":"retry",true);}
-}
 const profileUI=window.accountUI;
 const resumeSetup=page==="login"&&new URLSearchParams(location.search||"").get("setup")==="1";
 const returnPath=nextView==="community"?"/community":"/";
@@ -98,7 +18,7 @@ const $=s=>root.querySelector(s);
 function status(key){
  const e=$("[data-status]");
  if(!e)return;
- e.textContent=key==="deny"?cardCopy[lang].deny:key?I[lang][key]:"";
+ e.textContent=key?I[lang][key]:"";
  if(!key||page!=="register")return;
  if(key==="down"&&$("[data-signup]").hasAttribute("aria-busy"))e.textContent=signupCopy[lang].down;
  e.dataset.result=key==="checkMail"?"success":key==="pending"?"pending":"error";
@@ -204,23 +124,14 @@ const gardenAlt={
  ms:"Seorang anak dan ibunya menggunakan sensor untuk mengukur kelembapan tanah dalam pasu."
 };
 function view(previous=null,household=null){
- const c=cardCopy[lang],d={...I[lang],gate:c.gate,create:cardId?c.start:I[lang].create},title=cardId?c.title:d[page];
+ const d=I[lang],title=d[page];
  document.documentElement.lang=d.locale;document.title=title+" · AI Generation Community";
  const links='<a href="/">'+d.home+'</a> <a href="/rules">'+d.rules+'</a> <a href="/privacy">'+d.privacy+'</a>';
- const login='<a class="btn alt" href="/login'+(cardId?'#id='+cardId:'')+'">'+d.login+'</a>';
+ const login='<a class="btn alt" href="/login">'+d.login+'</a>';
  let body='<h1>'+title+'</h1>'+(page==="register"?'<p class="profile-resume"><a href="/?setup=1">'+profileUI.text[lang].resume+' →</a></p><p class="trial-note" role="status" hidden>'+signupCopy[lang].trial+'</p>':page==="login"?'<p>'+(resumeSetup?profileUI.text[lang].continueSetup:d.gate)+'</p>':'');
- if(cardId)body='<h1>'+c.title+'</h1><div class="card-pass"><strong>'+c.id+' · '+cardId+'</strong><p>'+c.hint+'</p><a href="/login#id='+cardId+'">'+c.enter+' →</a></div>';
- if(page==="login")body+='<form data-login method="post" action="/api/auth-live?action=login"><div class="field"><label for="email">'+c.login+'</label><input id="email" type="text" autocapitalize="none" spellcheck="false" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" maxlength="72" autocomplete="current-password" required></div><button class="btn" type="submit" disabled>'+d.submit+'</button></form><p class="small"><a href="/register">'+d.register+'</a></p>';
- if(page==="register")body+='<form data-signup method="post" action="/api/auth-live?action=signup">'+profileUI.fields(lang)+'<div class="field"><label for="email">'+(cardId?c.contact:d.email)+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required><div class="signup-email-error" id="signup-email-error" role="alert" hidden><span>'+emailConflict[lang]+'</span> <a href="/login">'+d.login+' →</a></div></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="pw-hint" required><small id="pw-hint">'+d.hint+'</small></div><div class="field"><label><input id="accept" type="checkbox" required> '+d.consent+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><button class="btn" type="submit" disabled>'+d.create+'</button></form>'+login;
+ if(page==="login")body+='<form data-login method="post" action="/api/auth-live?action=login"><div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" maxlength="72" autocomplete="current-password" required></div><button class="btn" type="submit" disabled>'+d.submit+'</button></form><p class="small"><a href="/register">'+d.register+'</a></p>';
+ if(page==="register")body+='<form data-signup method="post" action="/api/auth-live?action=signup">'+profileUI.fields(lang)+'<div class="field"><label for="email">'+d.email+'</label><input id="email" type="email" maxlength="254" autocomplete="username" required><div class="signup-email-error" id="signup-email-error" role="alert" hidden><span>'+emailConflict[lang]+'</span> <a href="/login">'+d.login+' →</a></div></div><div class="field"><label for="password">'+d.password+'</label><input id="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="pw-hint" required><small id="pw-hint">'+d.hint+'</small></div><div class="field"><label><input id="accept" type="checkbox" required> '+d.consent+'</label><p class="small"><a href="/rules">'+d.rules+'</a> · <a href="/privacy">'+d.privacy+'</a></p></div><button class="btn" type="submit" disabled>'+d.create+'</button></form>'+login;
  root.innerHTML='<header class="mast"><div class="wrap bar"><a class="brand" href="/"><img src="/ai-generation-wings.webp" width="822" height="192" alt="AI Generation Community"></a><nav aria-label="AI Generation Community">'+links+'<label><select id="language" class="language" aria-label="English / 中文 / Bahasa Malaysia"><option value="en">EN</option><option value="zh">中文</option><option value="ms">BM</option></select></label></nav></div></header><main class="formpage"><section class="wrap form-layout"><aside class="form-art"><img src="/family-smart-garden.webp" alt="'+gardenAlt[lang]+'" width="1024" height="1536" fetchpriority="high"></aside><article class="card">'+body+'<p class="small" role="status" aria-live="polite" data-status></p></article></section></main>';
- if(loginId)$("#email").value=loginId;
- const passwordBox=$("#password");
- const toggle=document.createElement("button");
- toggle.type="button";toggle.className="show-secret";toggle.textContent=c.show;
- toggle.setAttribute("aria-controls","password");
- toggle.onclick=()=>{const reveal=passwordBox.type==="password";passwordBox.type=reveal?"text":"password";toggle.textContent=reveal?c.hide:c.show;};
- passwordBox.after(toggle);
- for(const a of root.querySelectorAll('a[href="/rules"],a[href="/privacy"]')){a.target="_blank";a.rel="noopener";}
  $("#language").value=lang;
  $("#language").addEventListener("change",event=>{if(!Object.hasOwn(I,event.target.value))return;
  const draft=page==="register"?profileUI.values($("[data-signup]")):null;
@@ -246,13 +157,7 @@ function view(previous=null,household=null){
      if(registration.querySelector("button[type=submit]")&&!registration.hasAttribute("aria-busy"))status(null);
    });
    if(previous)profileUI.fill(registration,previous);
-   if(cardId){
-     registration.setAttribute("data-card","");
-     registration.querySelector(".profile-type").hidden=true;
-     registration.querySelector('[value="parent"]').checked=true;
-     registration.querySelector('#email').autocomplete="email";
-   }
-   window.familyUI.mount(registration,lang,null,household||(cardId?{total:"1"}:null));
+   window.familyUI.mount(registration,lang,null,household);
    registration.querySelector("#email").addEventListener("input",event=>markEmailConflict(event.target,false));
    registration.addEventListener("reset",()=>markEmailConflict($("#email"),false));
    registration.addEventListener("submit",signIn);
@@ -269,29 +174,25 @@ function view(previous=null,household=null){
        if(!state||(signup&&!state.signup))throw Error();
        if(!button.isConnected)return;
        if(signup){
-         if(cardId&&!state.familyCards){
-           button.hidden=true;cardNotice("stop",true);return;
-         }
          const info=$(".trial-note");
-         if(info){
          info.textContent=state.publicMail?({
            en:"Use your own email. Confirm it in this browser, then sign in here to finish registration.",
            zh:"请使用本人的邮箱，在当前浏览器打开验证链接，然后回到这里登录，完成注册。",
            ms:"Gunakan e-mel anda sendiri. Buka pautan pengesahan dalam pelayar ini dan log masuk di sini untuk melengkapkan pendaftaran."
-         })[lang]:c.limited;
-         info.hidden=false;}
+         })[lang]:signupCopy[lang].trial;
+         info.hidden=false;
          const session=await api("home");
          if(!session.ok)throw Error();
          const {member}=await session.json();
          if(!button.isConnected)return;
-         if(member){location.replace(member.name?"/":"/?setup=1");return;}
+         if(member){location.replace("/?setup=1");return;}
          button.type="submit";button.textContent=d.create;button.onclick=null;
          status(null);
        }
-       button.type="submit";button.onclick=null;button.disabled=false;if(!signup)button.textContent=d.submit;
+       button.disabled=false;
      }catch{
        if(!button.isConnected)return;
-       {
+       if(signup){
          button.type="button";button.disabled=false;
          button.textContent=signupCopy[lang].retry;button.onclick=checkAccess;
        }
@@ -305,7 +206,7 @@ async function signIn(ev){
  const form=ev.currentTarget, email=form.querySelector("#email"), pw=form.querySelector("#password"), submit=form.querySelector("button[type=submit]");
  if(!submit||submit.disabled)return;
  if(page==="register"&&!signupReady(form))return;
- const pair={email:email.value.trim(),password:pw.value};
+ const pair={email:email.value,password:pw.value};
  if(page==="register"){
    pair.accepted=form.querySelector("#accept").checked;
    if(!pair.accepted)return fieldProblem(form.querySelector("#accept"),signupCopy[lang].consent);
@@ -316,14 +217,13 @@ async function signIn(ev){
      if(!pair.family)return familyProblem(form);
    }
  }
- pw.value="";submit.disabled=true;$("#language").disabled=true;
+ pw.value="";submit.disabled=true;
  if(page==="register"){
    form.setAttribute("aria-busy","true");$("#language").disabled=true;
    submit.textContent=signupCopy[lang].pending;
  }
  status("pending");
  try{
-   if(cardId)return await claimCard(pair);
    const r=await api(page==="register"?"signup":"login",pair);
    if(r.ok){if(page==="register"){
      const result=await r.json();
@@ -349,10 +249,10 @@ async function signIn(ev){
    }
    status(r.status===429?"throttle":page==="register"||r.status===404||r.status>=500?"down":"deny");
  }catch{status("down");}finally{
-   pair.password="";submit.disabled=false;$("#language").disabled=false;
+   pair.password="";submit.disabled=false;
    if(page==="register"){
      form.removeAttribute("aria-busy");$("#language").disabled=false;
-     submit.textContent=cardId?cardCopy[lang].start:I[lang].create;
+     submit.textContent=I[lang].create;
    }
  }
 }
