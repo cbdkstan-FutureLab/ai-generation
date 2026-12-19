@@ -13,6 +13,7 @@ if(page==="member"||page==="login"&&nextView==="workshop"){
 const profileUI=window.accountUI;
 const resumeSetup=page==="login"&&new URLSearchParams(location.search||"").get("setup")==="1";
 const returnPath=nextView==="community"?"/community":"/";
+let awaitingEmail=false;
 let lang=window.visitLanguage?.read()||"en";
 const $=s=>root.querySelector(s);
 function status(key){
@@ -35,9 +36,9 @@ function requestSignal(){
 }
 const api=async(action,body)=>fetch("/api/auth-live?action="+action,{method:body?"POST":"GET",credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store",redirect:"error",signal:requestSignal()});
 const signupCopy={
- en:{trial:"Registration is currently limited to project team email addresses. Other addresses cannot receive verification emails yet.",retry:"Retry connection",pending:"Submitting registration…",required:"Please complete this field.",choice:"Choose Parent or Normal User.",consent:"Please review and tick this box to continue.",email:"Enter a valid email address.",name:"Include at least one letter.",phone:"Enter 7–15 digits. Spaces, brackets, hyphens and a leading + are allowed.",child:"Enter the child’s name without numbers. Each name and age combination must be different.",restricted:"Registration was not completed. Only project team email addresses can receive verification emails during this trial.",password:"Use at least 12 characters and no more than 72 bytes. Avoid common passwords.",down:"We couldn’t confirm your registration. Check your connection and inbox before trying again."},
- zh:{trial:"目前仅开放项目团队邮箱注册。其他邮箱暂时无法接收验证邮件。",retry:"重新连接",pending:"正在提交注册…",required:"请填写或选择此项。",choice:"请选择家长或普通用户。",consent:"请阅读并勾选此项后再继续。",email:"请填写有效的邮箱地址。",name:"请填写文字，不能只填数字或符号。",phone:"手机号码须包含 7 至 15 位数字，可使用空格、括号、短横线和开头的 + 号。",child:"孩子的姓名不能包含数字，同一姓名和年龄不能重复登记。",restricted:"注册未完成。试用期间只能向项目团队邮箱发送验证邮件。",password:"请使用至少 12 个字符且不超过 72 字节的密码，避免使用常见密码。",down:"暂时无法确认注册结果。请先检查网络和邮箱，再重试。"},
- ms:{trial:"Pendaftaran kini terhad kepada alamat e-mel pasukan projek. Alamat lain belum boleh menerima e-mel pengesahan.",retry:"Cuba sambung semula",pending:"Menghantar pendaftaran…",required:"Sila lengkapkan medan ini.",choice:"Pilih Ibu bapa atau Pengguna biasa.",consent:"Sila baca dan tandakan kotak ini untuk meneruskan.",email:"Masukkan alamat e-mel yang sah.",name:"Masukkan sekurang-kurangnya satu huruf.",phone:"Masukkan 7–15 digit. Ruang, kurungan, sempang dan tanda + di awal dibenarkan.",child:"Masukkan nama anak tanpa angka. Gabungan nama dan umur mesti berbeza.",restricted:"Pendaftaran belum selesai. Hanya alamat e-mel pasukan projek boleh menerima e-mel pengesahan semasa percubaan ini.",password:"Gunakan sekurang-kurangnya 12 aksara dan maksimum 72 bait. Elakkan kata laluan biasa.",down:"Kami tidak dapat mengesahkan pendaftaran. Semak sambungan dan peti masuk anda sebelum mencuba lagi."}
+ en:{trial:"Email verification is required. We’re having trouble sending verification emails. If you already verified your email, sign in instead.",retry:"Retry connection",pending:"Submitting registration…",required:"Please complete this field.",choice:"Choose Parent or Normal User.",consent:"Please review and tick this box to continue.",email:"Enter a valid email address.",name:"Include at least one letter.",phone:"Enter 7–15 digits. Spaces, brackets, hyphens and a leading + are allowed.",child:"Enter the child’s name without numbers. Each name and age combination must be different.",restricted:"We couldn’t send a verification link to this address. Check the address or try again later.",password:"Use at least 12 characters and no more than 72 bytes. Avoid common passwords.",down:"We couldn’t confirm registration. Check your inbox and spam folder. If no email arrives, keep this page open and re-enter just your password to retry later."},
+ zh:{trial:"注册需要验证邮箱。目前验证邮件可能无法送达。已验证邮箱的会员可直接登录。",retry:"重新连接",pending:"正在提交注册…",required:"请填写或选择此项。",choice:"请选择家长或普通用户。",consent:"请阅读并勾选此项后再继续。",email:"请填写有效的邮箱地址。",name:"请填写文字，不能只填数字或符号。",phone:"手机号码须包含 7 至 15 位数字，可使用空格、括号、短横线和开头的 + 号。",child:"孩子的姓名不能包含数字，同一姓名和年龄不能重复登记。",restricted:"暂时无法向这个邮箱发送验证链接。请核对地址或稍后再试。",password:"请使用至少 12 个字符且不超过 72 字节的密码，避免使用常见密码。",down:"暂时无法确认注册结果。请先检查收件箱和垃圾邮件。若没收到邮件，请保留此页面，稍后只需重新输入密码再试。"},
+ ms:{trial:"Pendaftaran memerlukan pengesahan e-mel. Penghantaran e-mel pengesahan sedang terganggu. Jika e-mel anda sudah disahkan, sila log masuk.",retry:"Cuba sambung semula",pending:"Menghantar pendaftaran…",required:"Sila lengkapkan medan ini.",choice:"Pilih Ibu bapa atau Pengguna biasa.",consent:"Sila baca dan tandakan kotak ini untuk meneruskan.",email:"Masukkan alamat e-mel yang sah.",name:"Masukkan sekurang-kurangnya satu huruf.",phone:"Masukkan 7–15 digit. Ruang, kurungan, sempang dan tanda + di awal dibenarkan.",child:"Masukkan nama anak tanpa angka. Gabungan nama dan umur mesti berbeza.",restricted:"Pautan pengesahan tidak dapat dihantar ke alamat ini. Semak alamat e-mel atau cuba lagi kemudian.",password:"Gunakan sekurang-kurangnya 12 aksara dan maksimum 72 bait. Elakkan kata laluan biasa.",down:"Pendaftaran belum dapat disahkan. Semak peti masuk dan folder spam. Jika tiada e-mel, biarkan halaman ini terbuka dan masukkan semula kata laluan sahaja untuk mencuba lagi nanti."}
 };
 function clearFieldProblem(form){
  const field=form.querySelector("[data-problem]");
@@ -123,6 +124,22 @@ const gardenAlt={
  zh:"女孩和妈妈一起用传感器测量盆栽的土壤湿度。",
  ms:"Seorang anak dan ibunya menggunakan sensor untuk mengukur kelembapan tanah dalam pasu."
 };
+function showEmailStep(){
+ $(".card h1").textContent=({en:"Check your email",zh:"请查看验证邮件",ms:"Semak e-mel anda"})[lang];
+ const form=$("[data-signup]");
+ form.hidden=true;
+ $(".trial-note").hidden=true;
+ $(".profile-resume").hidden=true;
+ const notice=$("[data-status]");
+ form.after(notice);
+ status("checkMail");
+ const change=document.createElement("a");
+ change.href="/register";
+ change.textContent=({en:"Use a different email",zh:"改用其他邮箱",ms:"Gunakan e-mel lain"})[lang];
+ const line=document.createElement("p");
+ line.className="small";line.append(change);
+ notice.after(line);
+}
 function view(previous=null,household=null){
  const d=I[lang],title=d[page];
  document.documentElement.lang=d.locale;document.title=title+" · AI Generation Community";
@@ -134,10 +151,10 @@ function view(previous=null,household=null){
  root.innerHTML='<header class="mast"><div class="wrap bar"><a class="brand" href="/"><img src="/ai-generation-wings.webp" width="822" height="192" alt="AI Generation Community"></a><nav aria-label="AI Generation Community">'+links+'<label><select id="language" class="language" aria-label="English / 中文 / Bahasa Malaysia"><option value="en">EN</option><option value="zh">中文</option><option value="ms">BM</option></select></label></nav></div></header><main class="formpage"><section class="wrap form-layout"><aside class="form-art"><img src="/family-smart-garden.webp" alt="'+gardenAlt[lang]+'" width="1024" height="1536" fetchpriority="high"></aside><article class="card">'+body+'<p class="small" role="status" aria-live="polite" data-status></p></article></section></main>';
  $("#language").value=lang;
  $("#language").addEventListener("change",event=>{if(!Object.hasOwn(I,event.target.value))return;
- const draft=page==="register"?profileUI.values($("[data-signup]")):null;
- const household=page==="register"?$("[data-signup]").familyDraft():null;
- const email=$("#email")?.value||"";
- const warned=page==="register"&&$("#email").getAttribute("aria-invalid")==="true";
+ const draft=page==="register"&&!awaitingEmail?profileUI.values($("[data-signup]")):null;
+ const household=page==="register"&&!awaitingEmail?$("[data-signup]").familyDraft():null;
+ const email=awaitingEmail?"":($("#email")?.value||"");
+ const warned=page==="register"&&!awaitingEmail&&$("#email").validity.customError;
  lang=event.target.value;window.visitLanguage?.select(lang);view(draft,household);
  if($("#email"))$("#email").value=email;
  if(warned)markEmailConflict($("#email"),true);
@@ -162,6 +179,7 @@ function view(previous=null,household=null){
    registration.addEventListener("reset",()=>markEmailConflict($("#email"),false));
    registration.addEventListener("submit",signIn);
    registration.noValidate=true;
+   if(awaitingEmail){showEmailStep();return;}
  }
  const button=$('button[type="submit"]');
    async function checkAccess(){
@@ -180,6 +198,11 @@ function view(previous=null,household=null){
            zh:"请使用本人的邮箱，在当前浏览器打开验证链接，然后回到这里登录，完成注册。",
            ms:"Gunakan e-mel anda sendiri. Buka pautan pengesahan dalam pelayar ini dan log masuk di sini untuk melengkapkan pendaftaran."
          })[lang]:signupCopy[lang].trial;
+         if(!state.publicMail){
+           const link=document.createElement("a");
+           link.href="/login";link.textContent=d.login+" →";
+           info.append(" ",link);
+         }
          info.hidden=false;
          const session=await api("home");
          if(!session.ok)throw Error();
@@ -204,7 +227,7 @@ function view(previous=null,household=null){
 async function signIn(ev){
  ev.preventDefault();
  const form=ev.currentTarget, email=form.querySelector("#email"), pw=form.querySelector("#password"), submit=form.querySelector("button[type=submit]");
- if(!submit||submit.disabled)return;
+ if(!submit||submit.disabled||awaitingEmail)return;
  if(page==="register"&&!signupReady(form))return;
  const pair={email:email.value,password:pw.value};
  if(page==="register"){
@@ -228,7 +251,10 @@ async function signIn(ev){
    if(r.ok){if(page==="register"){
      const result=await r.json();
      if(result.sign_in){location.replace("/login?confirmation=done");return;}
-     form.reset();status("checkMail");return;
+     // A submission may be pending until the parent confirms their own email.
+     // Do not invite a second submission or leave family details on the screen.
+     form.reset();
+     awaitingEmail=true;showEmailStep();return;
    }
    const answer=await r.json();
    location.replace(answer.setup?"/?setup=family":resumeSetup?"/?setup=1":returnPath);return;}
