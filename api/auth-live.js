@@ -13,6 +13,9 @@ function address(value) {
   const email=value.trim().toLowerCase();
   return email.length<=254&&ADDRESS.test(email)?email:"";
 }
+const CARD=/^(AG[0-9]{8})\.[a-zA-Z0-9_-]{24}$/;
+const memberLogin=id=>id.toLowerCase()+"@members.invalid";
+const cardOpen=()=>Date.now()<Date.parse("2026-12-20T18:00:00+08:00");
 const MAX_AGE=900, PROVIDER_MAX_AGE=3600, PKCE="__Host-aigen-confirm";
 const FLOW=/^[A-Za-z0-9_-]{22}$/;
 const URL_PART=/^[A-Za-z0-9_-]{16,128}$/;
@@ -59,7 +62,7 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
     if(headers["sec-fetch-site"]&&!["same-origin","none"].includes(headers["sec-fetch-site"])&&!callback) return reply(403,{error:"not_allowed"});
     // Workshop registration is managed off site. Old tabs must not read availability or submit changes.
     if(["reserve","cancel","workshop","availability"].includes(action))return reply(410,{error:"closed"});
-    const methods={board:"POST",status:"GET",login:"POST",session:"GET",home:"GET",profile:"POST",children:"POST",logout:"POST",signup:"POST",confirm:"GET"};
+    const methods={claim:"POST",board:"POST",status:"GET",login:"POST",session:"GET",home:"GET",profile:"POST",children:"POST",logout:"POST",signup:"POST",confirm:"GET"};
     if(!Object.hasOwn(methods,action)||(!callback&&uri.searchParams.size!==1)) return reply(404,{error:"not_found"});
     if(req.method!==methods[action]) {
       res.setHeader("Allow",methods[action]); return reply(405,{error:"not_allowed"});
@@ -79,7 +82,10 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
       const user=await identity.json();
       const email=address(user?.email);
       if(!UUID.test(user?.id||"")||!email||(expectedEmail&&email!==expectedEmail)||!user.email_confirmed_at||user.is_anonymous!==false) return null;
-      return {email,id:user.id,registeredAt:user.created_at,pending:profiles.normalize(user.user_metadata?.pending_profile),draftKey:user.user_metadata?.family_draft_key};
+      const code=user.app_metadata?.family_card;
+      const cardId=typeof code==="string"&&/^AG[0-9]{8}$/.test(code)&&memberLogin(code)===email?code:null;
+      if(email.endsWith("@members.invalid")&&!cardId)return null;
+      return {email,cardId,contact:cardId?address(user.app_metadata.unverified_contact):null,id:user.id,registeredAt:user.created_at,pending:profiles.normalize(user.user_metadata?.pending_profile),draftKey:user.user_metadata?.family_draft_key};
     }
     const table="/rest/v1/account_profiles";
     const ownerPath=user=>table+"?user_id=eq."+user.id;
@@ -134,7 +140,7 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
     }
     const saved=readToken(headers.cookie);
     try {
-      if(action==="status")return reply(200,{signup:c.signup,workshop:false,publicMail:c.signup&&c.publicMail});
+      if(action==="status")return reply(200,{signup:c.signup,workshop:false,familyCards:c.signup&&cardOpen(),publicMail:c.signup&&c.publicMail});
       if(callback) {
         if(!c.signup) return reply(404,{error:"unavailable"});
         const code=uri.searchParams.get("code"), flow=uri.searchParams.get("flow"), verifier=pkceValue(headers.cookie,flow);
@@ -163,10 +169,10 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
         const row=await readProfile(user,saved,action==="home");
         if(action==="home")return reply(200,{member:{name:row?.full_name||""}});
         const children=await readFamily(user,saved);
-        return reply(200,{member:{email:user.email,profile:row,registeredAt:user.registeredAt,children,
+        return reply(200,{member:{email:user.email,cardId:user.cardId,contact:user.contact,profile:row,registeredAt:user.registeredAt,children,
           pending:row?null:user.pending}});
       }
-      const limit=["profile","children","signup","board"].includes(action)?8192:2048;
+      const limit=["profile","children","signup","board","claim"].includes(action)?8192:2048;
       if(Number(headers["content-length"])>limit) return reply(413,{error:"invalid_request"});
       let body=req.body;
       if(typeof body==="string"&&Buffer.byteLength(body)<=limit) {try{body=JSON.parse(body);}catch{body=null;}}
@@ -231,12 +237,38 @@ function createHandler({env=process.env,fetchImpl=globalThis.fetch}={}) {
         if(user.pending)await clearPending(saved);
         return reply(200,{name:profile.full_name},null,user.draftKey?drafts.clear:null);
       }
-      const email=typeof body?.email==="string"&&body.email.length<=256?address(body.email):"";
+      const identifier=typeof body?.email==="string"&&body.email.length<=256?body.email.trim():"";
+      const email=action==="login"&&/^AG[0-9]{8}$/i.test(identifier)?memberLogin(identifier):address(identifier);
       const password=body?.password;
+      // A physical card authorizes only one new, separate family username.
+      // The supplied contact address is never confirmed or used as a credential.
+      if(action==="claim"){
+        if(!c.signup||!cardOpen())return reply(410,{error:"closed"});
+        if(saved&&await member(saved))return reply(409,{error:"signed_in"});
+        const match=typeof body?.card==="string"&&CARD.exec(body.card);
+        if(!match||Object.keys(body).sort().join(",")!=="accepted,card,email,family,password,profile"||
+           !email||email.endsWith(".invalid")||body.accepted!==true)return reply(400,{error:"invalid_request"});
+        if(typeof password!=="string"||password.length<12||Buffer.byteLength(password)>72)return reply(422,{error:"password_policy"});
+        const profile=profiles.normalize(body.profile);
+        const family=profiles.family(body.family);
+        if(profile?.account_type!=="parent")return reply(400,{error:"invalid_profile"});
+        if(!family||family.seen!==0)return reply(400,{error:"invalid_family"});
+        const draft=drafts.seal(family,memberLogin(match[1]));
+        const result=await upstream("/functions/v1/family-cards",{
+          method:"POST",token:body.card,data:{contact:email,password,profile,accepted:true,draftKey:draft.key}
+        });
+        if(result.status===201)return reply(201,{created:true},null,draft.cookie);
+        if(result.status===409)return reply(409,{error:"used"});
+        if(result.status===403||result.status===410)return reply(410,{error:"invalid_card"});
+        if(result.status===422)return reply(422,{error:"password_policy"});
+        if(result.status===400)return reply(400,{error:"invalid_request"});
+        return reply(result.status===429?429:503,{error:"unavailable"});
+      }
       const isSignup=action==="signup", expected=isSignup?(body?.profile?.account_type==="parent"?"accepted,email,family,password,profile":"accepted,email,password,profile"):"email,password";
       if(!body||Array.isArray(body)||Object.keys(body).sort().join(",")!==expected||!email||typeof password!=="string"||password.length<(isSignup?12:1)||Buffer.byteLength(password)>72||(isSignup&&body.accepted!==true))
         return reply(400,{error:"invalid_request"});
       if(isSignup) {
+        if(email.endsWith("@members.invalid"))return reply(400,{error:"invalid_request"});
         if(!c.signup) return reply(404,{error:"unavailable"});
         const profile=profiles.normalize(body.profile);
         if(!profile)return reply(400,{error:"invalid_profile"});

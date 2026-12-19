@@ -120,3 +120,13 @@ body[data-page="register"] .trial-note{background:#fff5d6;color:#664408;border-l
 [data-workshop] [data-workshop-status]:not(:empty){padding:12px;background:#e8f4fa;border-left:4px solid #215d8b;border-radius:10px;color:#173657}
 [data-workshop] [data-reservations] li{margin:.65rem 0;overflow-wrap:anywhere}
 [data-workshop] [data-reservations] button{display:block;margin:.6rem 0}
+
+.auth-context .card-pass{border-radius:16px;padding:17px 19px;margin:12px 0 18px;background:#e5f5ee;border:1px solid #b2e2cd;color:#134c3d;line-height:1.45}
+.card-pass strong{font-size:1.12rem;letter-spacing:.01em;overflow-wrap:anywhere}
+.card-pass p{font-size:.94rem;margin:7px 0}
+.card-pass a,[data-status] a{font-weight:700;text-decoration:underline;color:inherit}
+.auth-context .field .show-secret{width:auto;display:block;background:none;color:#205d54;text-decoration:underline;font-size:.91rem;min-height:34px;border:none;padding:2px 0;cursor:pointer;box-shadow:none;font-weight:650}
+.auth-context .field input:not([type=checkbox],[type=radio]),.auth-context .field select{font-size:16px}
+.auth-context form[data-card] .profile-type[hidden],.auth-context button[hidden]{display:none}
+.auth-context [data-card] .registration-final{margin:9px 0}
+@media(max-width:700px){.auth-context .form-art{display:none}.auth-context .formpage{padding-top:16px}.auth-context .card-pass{padding:13px}}

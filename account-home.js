@@ -106,7 +106,7 @@ function start(root,language,render){
      function registrationForm(adding){
        const form=document.createElement("form");
        form.method="post";
-       form.innerHTML=(adding?'<div data-family></div>':ui.fields(language(),true))+'<div class="profile-controls"><button class="btn" type="submit">'+(adding?family.add:t.save)+
+       form.innerHTML=(adding?'<div data-family></div>':ui.fields(language(),!member.cardId))+'<div class="profile-controls"><button class="btn" type="submit">'+(adding?family.add:t.save)+
         '</button><button class="btn alt" type="button">'+t.cancel+'</button><a href="/privacy" target="_blank" rel="noopener">'+t.notice+'</a></div><p class="profile-status" role="status"></p>';
        el.append(form);
        if(!adding)ui.fill(form,member.pending);
@@ -115,7 +115,7 @@ function start(root,language,render){
          const warning=document.createElement("p");
          warning.className="profile-status";warning.textContent=window.familyUI.labels[language()].restore;form.prepend(warning);
        }
-       if(!adding)form.querySelector("#pf-email").value=member.email;
+       if(!adding&&!member.cardId)form.querySelector("#pf-email").value=member.email;
        form.querySelector('[type="button"]').onclick=dismiss;
        const button=form.querySelector('[type="submit"]'),status=form.querySelector('[role="status"]');
        form.onsubmit=async event=>{
