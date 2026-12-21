@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-MY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f8fbf5">
+  <title>AI Game Creator Workshop · Community Moments</title>
+  <style>
+    :root{--ink:#113d2c;--muted:#496456;--leaf:#14532f;--leaf2:#1e704a;--line:#dce9dc;--paper:#fffefa;--bg:#f8fbf5;--sky:#d8edfc;--gold:#f2c43f;--shadow:0 18px 52px #123d2b18;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);font-synthesis:none}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;line-height:1.5}button,a{font:inherit}button{cursor:pointer}a{color:inherit;text-underline-offset:4px}a:hover{color:var(--leaf2)}img{display:block;max-width:100%}.wrap{width:min(1180px,calc(100% - 48px));margin:auto}.skip{position:absolute;left:16px;top:8px;transform:translateY(-150%);background:white;padding:10px 14px;z-index:10;border-radius:8px}.skip:focus{transform:none}.mast{background:#fff;border-bottom:1px solid #eaf0e8}.bar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:1rem;font-weight:820;letter-spacing:-.025em}.brand img{width:38px;height:38px;object-fit:contain}.brand small{display:block;color:#60786a;font-size:.66rem;font-weight:700;letter-spacing:.12em}.nav{display:flex;align-items:center;gap:24px}.nav a{text-decoration:none;font-size:.9rem;font-weight:650}.nav .active{color:var(--leaf);font-weight:800}.lang{font-size:.82rem;font-weight:800;color:#315744;letter-spacing:.05em}.signin{border:1.5px solid #184b35;border-radius:999px;padding:7px 16px;text-decoration:none;font-weight:750}.signin:hover{background:#e6f2e4}.hero{position:relative;overflow:hidden;padding:28px 0 38px;background:linear-gradient(180deg,#c5e7fb 0%,#eaf5fc 53%,#eaf3df 100%)}.hero:after{content:"";position:absolute;left:-4%;right:-4%;bottom:-60px;height:155px;background:#d5e8c6;border-radius:50% 50% 0 0/28% 28% 0 0;transform:rotate(-2deg)}.crumbs{position:relative;z-index:1;color:#4c6a5a;font-size:.82rem;font-weight:650;margin:0 0 26px}.crumbs a{text-decoration:none}.heroGrid{position:relative;z-index:1;display:grid;grid-template-columns:.82fr 1.18fr;gap:54px;align-items:center}.heroCopy{padding:18px 0 26px}.eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid #c6ddca;background:#ffffffb8;padding:6px 12px;border-radius:999px;color:#295840;font-weight:800;font-size:.72rem;letter-spacing:.075em;text-transform:uppercase}.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:#4f9165}.hero h1{font-size:clamp(2.7rem,5vw,4.8rem);line-height:.99;letter-spacing:-.055em;margin:18px 0 18px;font-weight:850;max-width:11ch}.accent{color:#23744c}.heroCopy>p{font-size:1.1rem;color:#2f4a3c;max-width:42ch;margin:0 0 20px}.eventMeta{display:flex;gap:9px;flex-wrap:wrap}.pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#ffffffd9;border:1px solid #d1e2d3;padding:8px 12px;font-size:.82rem;font-weight:720;color:#264c38}.heroActions{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:23px}.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--leaf);color:white!important;text-decoration:none;padding:12px 19px;min-height:46px;font-weight:780;box-shadow:0 6px 15px #14532f22}.btn:hover{background:#0d4128;transform:translateY(-1px)}.textLink{font-weight:760;text-decoration-thickness:1px}.heroPhoto{position:relative;padding:9px;border:1px solid #c4ddc8;border-radius:29px;background:#fff;box-shadow:0 22px 50px #2a614728;transform:rotate(1.1deg)}.heroPhoto img{width:100%;height:390px;object-fit:cover;object-position:center 45%;border-radius:21px}.photoTag{position:absolute;left:22px;bottom:22px;background:#fffef2eF;padding:9px 13px;border-radius:12px;font-size:.78rem;font-weight:780;box-shadow:0 4px 16px #123d2b20}.sunDot{position:absolute;top:-19px;right:-14px;width:74px;height:74px;border:10px solid #fff;border-radius:50%;background:var(--gold);box-shadow:0 6px 22px #15452e1b}.section{padding:64px 0}.sectionHead{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:22px}.sectionHead h2{font-size:clamp(1.8rem,3vw,2.7rem);line-height:1.07;letter-spacing:-.04em;margin:0;font-weight:850}.sectionHead p{color:var(--muted);margin:9px 0 0;max-width:54ch}.count{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:white;border-radius:999px;padding:8px 12px;color:#315841;font-size:.82rem;font-weight:760;white-space:nowrap}.filterRow{display:flex;gap:8px;overflow:auto;padding:2px 0 8px;margin:0 0 18px}.filter{border:1px solid #ccdfd0;background:#fff;border-radius:999px;padding:8px 14px;color:#315943;font-size:.84rem;font-weight:740;white-space:nowrap}.filter[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:white}.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.shot{position:relative;text-align:left;display:block;border:1px solid #d8e5d8;border-radius:17px;overflow:hidden;background:var(--paper);padding:0;box-shadow:0 8px 24px #123d2b0d;transition:transform .22s ease,box-shadow .22s ease}.shot:hover{transform:translateY(-4px);box-shadow:0 14px 28px #123d2b20}.shot[hidden]{display:none}.shot img{width:100%;aspect-ratio:4/3;object-fit:cover}.shotPoster{grid-row:span 2}.shotPoster img{height:100%;min-height:100%;aspect-ratio:auto;object-fit:cover}.shotInfo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 13px 13px}.shotInfo strong{display:block;font-size:.91rem}.shotInfo small{display:block;margin-top:2px;color:#6b7f72;font-size:.72rem}.zoomMark{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e9f3e8;color:#23583d;font-size:1.05rem;font-weight:800}.posterFrame{position:relative;height:100%;min-height:342px;background:#d9ecfc;overflow:hidden}.posterFrame img{width:100%;height:100%;min-height:342px;object-fit:cover}.section.soft{background:#eef5e8}.storyGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:25px}.story{border:1px solid #d7e5d7;border-radius:21px;background:#fff;overflow:hidden;box-shadow:0 9px 28px #153e2910}.storyMedia{position:relative;min-height:210px;background:#d3e8d8;overflow:hidden}.storyMedia img{width:100%;height:224px;object-fit:cover;filter:saturate(.84)}.storyMedia:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#103d2910,#123d2b63)}.play{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:55px;height:55px;border:2px solid #ffffffc7;border-radius:50%;background:#fffefaed;color:var(--leaf);display:grid;place-items:center;font-size:1.15rem;padding-left:3px;box-shadow:0 8px 26px #123d2b30}.videoBadge{position:absolute;z-index:1;left:13px;top:13px;border-radius:999px;background:#fffef1e8;padding:6px 10px;color:#24583c;font-size:.69rem;font-weight:800}.storyBody{padding:16px 17px 18px}.storyBody h3{font-size:1.08rem;line-height:1.15;margin:0 0 7px}.storyBody p{margin:0;color:var(--muted);font-size:.86rem}.storyBody button{margin-top:13px;border:0;background:transparent;color:var(--leaf);padding:0;font-size:.82rem;font-weight:800;text-decoration:underline;text-underline-offset:3px}.reusable{padding:20px 22px;border-radius:22px;background:linear-gradient(125deg,#164d35,#236d4a);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:26px;margin-top:30px}.reusable h3{margin:0;font-size:1.15rem}.reusable p{margin:4px 0 0;color:#e3f1df;font-size:.88rem}.reusable .btn{background:#f4ca4b;color:#173f2b!important;box-shadow:none}.footer{border-top:1px solid #dce8db;background:#fff;padding:21px 0;color:#5d7365;font-size:.81rem}.footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.dialog{width:min(1080px,calc(100% - 30px));border:0;border-radius:18px;padding:0;background:#13251b;color:white;box-shadow:0 25px 80px #0008}.dialog::backdrop{background:#10251bcc;backdrop-filter:blur(5px)}.lightboxHead{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:13px 16px;background:#0d1e15}.lightboxCaption strong{display:block}.lightboxCaption small{color:#c2d6c7}.iconBtn{border:1px solid #72927c;background:#1a3525;color:white;border-radius:10px;min-width:42px;min-height:42px;font-size:1.2rem}.lightbox{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:12px;padding:10px 16px 18px}.lightbox img{max-height:min(72vh,720px);width:100%;object-fit:contain;border-radius:8px}.lightbox video{max-height:min(72vh,720px);width:100%;object-fit:contain;border-radius:8px;background:#000}.lightboxNote{position:absolute;left:50%;bottom:27px;transform:translateX(-50%);background:#ffffffed;color:#193b2b;border-radius:999px;padding:8px 13px;font-size:.75rem;font-weight:750;white-space:nowrap}.videoDialog{padding:0 16px 18px}.videoDialog .lightbox{padding-top:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media(max-width:900px){.heroGrid{grid-template-columns:.9fr 1.1fr;gap:28px}.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.storyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.heroPhoto img{height:345px}}@media(max-width:640px){.wrap{width:calc(100% - 30px)}.bar{min-height:62px;flex-wrap:wrap;padding:8px 0}.nav{width:100%;justify-content:space-between;gap:8px;padding-bottom:6px}.nav a{font-size:.78rem}.brand{font-size:.87rem}.brand img{width:32px;height:32px}.hero{padding:19px 0 35px}.crumbs{margin-bottom:19px;font-size:.74rem}.heroGrid{grid-template-columns:1fr;gap:18px}.heroCopy{padding:0}.hero h1{font-size:clamp(2.7rem,12vw,4.2rem);max-width:10ch;margin:13px 0}.heroCopy>p{font-size:1rem}.heroPhoto{width:94%;margin:0 auto;transform:rotate(.6deg)}.heroPhoto img{height:255px}.sunDot{width:54px;height:54px;border-width:7px;top:-13px;right:-12px}.section{padding:42px 0}.sectionHead{align-items:start;flex-direction:column;gap:9px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shot{border-radius:13px}.shotInfo{padding:9px}.shotInfo strong{font-size:.77rem}.shotInfo small{font-size:.67rem}.zoomMark{width:27px;height:27px}.shotPoster{grid-row:span 2}.posterFrame,.posterFrame img{min-height:285px}.storyGrid{grid-template-columns:1fr;gap:13px}.storyMedia img{height:220px}.reusable{align-items:flex-start;flex-direction:column;padding:18px}.lightbox{grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;padding:8px}.lightbox img,.lightbox video{max-height:70vh}.lightboxNote{position:static;transform:none;grid-column:1/-1;text-align:center;white-space:normal;margin:0 auto 4px}.footer .wrap{align-items:flex-start;flex-direction:column}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+    :focus-visible{outline:3px solid #eeae17;outline-offset:3px}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="mast">
+    <div class="wrap bar">
+      <a class="brand" href="/" aria-label="AI Generation Community home">
+        <img src="/ai-generation-wings-icon.png" alt="">
+        <span>AI Generation Community<small>MALAYSIA</small></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/">Home</a><a href="#gallery" class="active" aria-current="page">Moments</a><a href="/rules">Community rules</a><span class="lang" aria-label="Language">EN⌄</span><a class="signin" href="/login">Sign in</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <p class="crumbs"><a href="/">Home</a> &nbsp;›&nbsp; <a href="#gallery">Community moments</a> &nbsp;›&nbsp; AI Game Creator Workshop</p>
+        <div class="heroGrid">
+          <div class="heroCopy">
+            <span class="eyebrow">Past event · 19–20 December 2026</span>
+            <h1>AI Game Creator <span class="accent">Workshop</span></h1>
+            <p>Two days of experimenting, building and sharing games made by young creators with AI.</p>
+            <div class="eventMeta"><span class="pill">⌖ &nbsp;Gamuda Gardens</span><span class="pill">✦ &nbsp;A community moment</span></div>
+            <div class="heroActions"><a class="btn" href="#gallery">Explore the album <span aria-hidden="true">&nbsp;↓</span></a><a class="textLink" href="#stories">Watch the stories</a></div>
+          </div>
+          <div class="heroPhoto">
+            <span class="sunDot" aria-hidden="true"></span>
+            <img src="/events/game-creator-2026/workshop-06-room.webp" alt="Families and young creators working on their games in the workshop room">
+            <span class="photoTag">Ideas in progress · Gamuda Gardens</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="gallery" aria-labelledby="gallery-title">
+      <div class="wrap">
+        <div class="sectionHead">
+          <div><h2 id="gallery-title">The day, in moments</h2><p>From the first welcome to the games on screen, these are the moments that made the workshop.</p></div>
+          <span class="count"><span aria-hidden="true">▧</span> <span id="photoCount">15 moments</span></span>
+        </div>
+        <div class="filterRow" role="group" aria-label="Filter gallery">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">All moments</button>
+          <button class="filter" type="button" data-filter="poster" aria-pressed="false">Event poster</button>
+          <button class="filter" type="button" data-filter="workshop" aria-pressed="false">Workshop</button>
+          <button class="filter" type="button" data-filter="create" aria-pressed="false">Making & testing</button>
+          <button class="filter" type="button" data-filter="showcase" aria-pressed="false">Game showcase</button>
+        </div>
+        <div class="gallery" id="galleryGrid">
+          <button class="shot shotPoster" type="button" data-kind="poster" data-src="/events/game-creator-2026/poster.svg" data-title="A simpler event poster" data-detail="AI Game Creator Workshop · 19–20 December 2026 · Gamuda Gardens">
+            <span class="posterFrame"><img src="/events/game-creator-2026/poster.svg" alt="Simplified AI Game Creator Workshop poster with the title, event dates and Gamuda Gardens"></span>
+            <span class="shotInfo"><span><strong>A simpler event poster</strong><small>Event card · 19–20 Dec</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="shot" type="button" data-kind="workshop" data-src="/events/game-creator-2026/workshop-01-opening.webp" data-title="Welcome to the workshop" data-detail="Starting the day together">
+            <img src="/events/game-creator-2026/workshop-01-opening.webp" alt="The workshop begins as participants gather in the event room"><span class="shotInfo"><span><strong>Welcome to the workshop</strong><small>Starting the day together</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="shot" type="button" data-kind="workshop" data-src="/events/game-creator-2026/workshop-02-briefing.webp" data-title="A room full of ideas" data-detail="Introduction and first steps">
+            <img src="/events/game-creator-2026/workshop-02-briefing.webp" alt="Participants listen to the workshop introduction"><span class="shotInfo"><span><strong>A room full of ideas</strong><small>Introduction & first steps</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="shot" type="button" data-kind="workshop" data-src="/events/game-creator-2026/workshop-03-ideas.webp" data-title="Turning ideas into games" data-detail="Planning what to build">
+            <img src="/events/game-creator-2026/workshop-03-ideas.webp" alt="A participant considers a game idea during the workshop"><span class="shotInfo"><span><strong>Turning ideas into games</strong><small>Planning what to build</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="shot" type="button" data-kind="create" data-src="/events/game-creator-2026/workshop-04-code.webp" data-title="Learning by trying" data-detail="Working through a live example">
+            <img src="/events/game-creator-2026/workshop-04-code.webp" alt="A live coding example is shown on screen"><span class="shotInfo"><span><strong>Learning by trying</strong><small>Working through a live example</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="shot" type="button" data-kind="create" data-src="/events/game-creator-2026/workshop-05-teamwork.webp" data-title="Build it together" data-detail="Creators compare notes and test ideas">
+            <img src="/events/game-creator-2026/workshop-05-teamwork.webp" alt="Participants work together at tables during the workshop"><span class="shotInfo"><span><strong>Build it together</strong><small>Sharing ideas as we go</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="shot" type="button" data-kind="create" data-src="/events/game-creator-2026/workshop-07-coach.webp" data-title="A little help from the coach" data-detail="Guidance while the game takes shape">
+            <img src="/events/game-creator-2026/workshop-07-coach.webp" alt="The coach helps participants with a game-building task"><span class="shotInfo"><span><strong>A little help from the coach</strong><small>Guidance along the way</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="shot" type="button" data-kind="create" data-src="/events/game-creator-2026/workshop-08-build.webp" data-title="Made at the workshop" data-detail="Testing a first playable version">
+            <img src="/events/game-creator-2026/workshop-08-build.webp" alt="A participant tests a game on a laptop"><span class="shotInfo"><span><strong>Made at the workshop</strong><small>Testing a first playable version</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="shot" type="button" data-kind="workshop" data-src="/events/game-creator-2026/workshop-09-family.webp" data-title="Families learning side by side" data-detail="Parents and young creators sharing the experience">
+            <img src="/events/game-creator-2026/workshop-09-family.webp" alt="Parents and young creators work side by side during the workshop"><span class="shotInfo"><span><strong>Families learning side by side</strong><small>Sharing the experience</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="shot" type="button" data-kind="workshop" data-src="/events/game-creator-2026/workshop-10-support.webp" data-title="Try, adjust, try again" data-detail="A hands-on afternoon">
+            <img src="/events/game-creator-2026/workshop-10-support.webp" alt="Participants continue testing their work during the workshop"><span class="shotInfo"><span><strong>Try, adjust, try again</strong><small>A hands-on afternoon</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="shot" type="button" data-kind="showcase" data-src="/events/game-creator-2026/workshop-11-demo.webp" data-title="The games come alive" data-detail="Sharing a playable creation on the big screen">
+            <img src="/events/game-creator-2026/workshop-11-demo.webp" alt="A playable game is demonstrated on the large screen"><span class="shotInfo"><span><strong>The games come alive</strong><small>Showing a playable creation</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="shot" type="button" data-kind="showcase" data-src="/events/game-creator-2026/workshop-12-game.webp" data-title="A game made by the group" data-detail="Seeing the project on screen">
+            <img src="/events/game-creator-2026/workshop-12-game.webp" alt="A colourful game created by participants appears on screen"><span class="shotInfo"><span><strong>A game made by the group</strong><small>Seeing the project on screen</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="shot" type="button" data-kind="create" data-src="/events/game-creator-2026/workshop-13-creator.webp" data-title="A closer look at the build" data-detail="The details behind the game">
+            <img src="/events/game-creator-2026/workshop-13-creator.webp" alt="A young creator checks a game on a laptop"><span class="shotInfo"><span><strong>A closer look at the build</strong><small>The details behind the game</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="shot" type="button" data-kind="showcase" data-src="/events/game-creator-2026/workshop-14-screen.webp" data-title="One last play-through" data-detail="A final check before sharing">
+            <img src="/events/game-creator-2026/workshop-14-screen.webp" alt="A participant's game displayed on a laptop"><span class="shotInfo"><span><strong>One last play-through</strong><small>A final check before sharing</small></span><span class="zoomMark" aria-hidden="true">↗</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section soft" id="stories" aria-labelledby="stories-title">
+      <div class="wrap">
+        <div class="sectionHead">
+          <div><h2 id="stories-title">The people behind the games</h2><p>Short stories from the young creators, the families who joined them, and the coach who guided the day.</p></div>
+        </div>
+        <div class="filterRow" role="group" aria-label="Filter video stories">
+          <button class="filter" type="button" data-story-filter="all" aria-pressed="true">All stories</button>
+          <button class="filter" type="button" data-story-filter="students" aria-pressed="false">Students & winners</button>
+          <button class="filter" type="button" data-story-filter="parents" aria-pressed="false">Parents</button>
+          <button class="filter" type="button" data-story-filter="coach" aria-pressed="false">Coach interview</button>
+        </div>
+        <div class="storyGrid" id="storyGrid">
+          <article class="story" data-story="students"><div class="storyMedia"><img src="/events/game-creator-2026/workshop-12-game.webp" alt="Game demonstration from the event"><span class="videoBadge">WINNER STORY</span><button class="play" type="button" data-video="Winner spotlight" aria-label="Preview the winner spotlight video">▶</button></div><div class="storyBody"><h3>From an idea to a playable game</h3><p>Winner spotlight · A young creator shares the moment their game worked.</p><button type="button" data-video="Winner spotlight">Open video preview ↗</button></div></article>
+          <article class="story" data-story="students"><div class="storyMedia"><img src="/events/game-creator-2026/workshop-13-creator.webp" alt="Young creator testing a game"><span class="videoBadge">PARTICIPANT VOICE</span><button class="play" type="button" data-video="Participant story" aria-label="Preview the participant story video">▶</button></div><div class="storyBody"><h3>What I learned by building</h3><p>Participant story · The challenge, the surprises and the proud moment.</p><button type="button" data-video="Participant story">Open video preview ↗</button></div></article>
+          <article class="story" data-story="parents"><div class="storyMedia"><img src="/events/game-creator-2026/workshop-09-family.webp" alt="Parents and children share the workshop"><span class="videoBadge">PARENT VOICE</span><button class="play" type="button" data-video="Parent perspective" aria-label="Preview the parent perspective video">▶</button></div><div class="storyBody"><h3>Learning alongside our children</h3><p>Parent perspective · What the family experienced together.</p><button type="button" data-video="Parent perspective">Open video preview ↗</button></div></article>
+          <article class="story" data-story="coach"><div class="storyMedia"><img src="/events/game-creator-2026/workshop-07-coach.webp" alt="The workshop coach presents a lesson"><span class="videoBadge">COACH INTERVIEW</span><button class="play" type="button" data-video="Coach interview" aria-label="Preview the coach interview video">▶</button></div><div class="storyBody"><h3>Helping ideas become playable</h3><p>Coach interview · How the workshop guided each creator from idea to demo.</p><button type="button" data-video="Coach interview">Open video preview ↗</button></div></article>
+        </div>
+        <div class="reusable"><div><h3>One event, one album</h3><p>Each future workshop can have its own collection of photos and video stories.</p></div><a class="btn" href="#gallery">Back to the moments ↑</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap"><span>AI Generation Community · Malaysia</span><span>Explore, make and grow together.</span></div></footer>
+
+  <dialog class="dialog" id="photoDialog" aria-label="Photo viewer">
+    <div class="lightboxHead"><div class="lightboxCaption"><strong id="photoTitle"></strong><small id="photoDetail"></small></div><button class="iconBtn" type="button" data-close="photo" aria-label="Close photo viewer">×</button></div>
+    <div class="lightbox"><button class="iconBtn" type="button" data-photo-step="-1" aria-label="Previous photo">‹</button><img id="lightboxImage" alt=""><button class="iconBtn" type="button" data-photo-step="1" aria-label="Next photo">›</button></div>
+    <div class="lightboxHead"><span id="photoIndex"></span><span>Use ← and → keys to browse</span></div>
+  </dialog>
+  <dialog class="dialog" id="videoDialog" aria-label="Video preview">
+    <div class="lightboxHead"><div class="lightboxCaption"><strong id="videoTitle"></strong><small>Testimonial and interview videos</small></div><button class="iconBtn" type="button" data-close="video" aria-label="Close video preview">×</button></div>
+    <div class="videoDialog"><div class="lightbox"><div></div><div><video controls playsinline poster="/events/game-creator-2026/workshop-06-room.webp"></video><p class="lightboxNote">Video clip slot · add the recorded interview to play it here.</p></div><div></div></div></div>
+  </dialog>
+  <script>
+    (()=>{
+      const photoDialog=document.querySelector('#photoDialog'),videoDialog=document.querySelector('#videoDialog');
+      const shots=[...document.querySelectorAll('.shot')];let visible=[],index=0,touchStart=0;
+      const showPhoto=(i)=>{visible=[...document.querySelectorAll('.shot:not([hidden])')];if(!visible.length)return;index=(i+visible.length)%visible.length;const b=visible[index],img=document.querySelector('#lightboxImage');img.src=b.dataset.src;img.alt=b.querySelector('img').alt;document.querySelector('#photoTitle').textContent=b.dataset.title;document.querySelector('#photoDetail').textContent=b.dataset.detail;document.querySelector('#photoIndex').textContent=`${index+1} of ${visible.length}`;if(!photoDialog.open)photoDialog.showModal();};
+      shots.forEach((b)=>b.addEventListener('click',()=>showPhoto([...document.querySelectorAll('.shot:not([hidden])')].indexOf(b))));
+      document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{const kind=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));shots.forEach(b=>b.hidden=kind!=='all'&&b.dataset.kind!==kind);document.querySelector('#photoCount').textContent=`${document.querySelectorAll('.shot:not([hidden])').length} moments`;if(photoDialog.open)showPhoto(0);}));
+      document.querySelectorAll('[data-story-filter]').forEach(button=>button.addEventListener('click',()=>{const kind=button.dataset.storyFilter;document.querySelectorAll('[data-story-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));document.querySelectorAll('.story').forEach(card=>card.hidden=kind!=='all'&&card.dataset.story!==kind);}));
+      document.querySelectorAll('[data-photo-step]').forEach(b=>b.addEventListener('click',()=>showPhoto(index+Number(b.dataset.photoStep))));
+      document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>document.querySelector(b.dataset.close==='photo'?'#photoDialog':'#videoDialog').close()));
+      document.querySelectorAll('[data-video]').forEach(b=>b.addEventListener('click',()=>{document.querySelector('#videoTitle').textContent=b.dataset.video;videoDialog.showModal();}));
+      document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close();}));
+      photoDialog.addEventListener('touchstart',e=>{touchStart=e.changedTouches[0].screenX;},{passive:true});photoDialog.addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-touchStart;if(Math.abs(dx)>55)showPhoto(index+(dx<0?1:-1));},{passive:true});
+      document.addEventListener('keydown',e=>{if(!photoDialog.open)return;if(e.key==='ArrowRight'){e.preventDefault();showPhoto(index+1);}if(e.key==='ArrowLeft'){e.preventDefault();showPhoto(index-1);}});
+    })();
+  </script>
+</body>
+</html>
