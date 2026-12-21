@@ -3,3 +3,23 @@
     :focus-visible{outline:3px solid #eeae17;outline-offset:3px}
   
 .comingNote{margin-top:13px!important;color:#486354!important;font-size:.82rem!important;font-weight:700}
+
+/* Compact horizontal photo strip; the hero and event copy stay unchanged. */
+.gallery{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 13px;scroll-snap-type:x mandatory;scroll-padding:2px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#9cbea1 #e4eee2}
+.gallery::-webkit-scrollbar{height:8px}
+.gallery::-webkit-scrollbar-track{background:#e4eee2;border-radius:999px}
+.gallery::-webkit-scrollbar-thumb{background:#9cbea1;border-radius:999px}
+.shot{display:flex;flex:0 0 clamp(128px,15vw,174px);flex-direction:column;min-width:0;scroll-snap-align:start;border-radius:14px}
+.shot img{flex:none;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.shotPoster{grid-row:auto}
+.shotPoster img{height:auto;min-height:0;aspect-ratio:4/3;object-fit:cover}
+.posterFrame{height:auto;min-height:0}
+.posterFrame img{width:100%;height:auto;min-height:0;aspect-ratio:4/3;object-fit:cover}
+.shotInfo{min-height:43px;padding:7px 9px;gap:5px}
+.shotInfo strong{display:block;overflow:hidden;font-size:.78rem;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+.shotInfo small{display:none}
+.zoomMark{width:25px;height:25px;font-size:.84rem}
+.dialog#photoDialog .lightbox{grid-template-columns:56px minmax(0,1fr) 56px;gap:12px}
+.dialog#photoDialog .iconBtn[data-photo-step]{display:grid;width:52px;height:52px;place-items:center;border:0;border-radius:50%;padding:0;background:#f4ca4b;color:#143f2b;font-size:2rem;font-weight:850;line-height:1;box-shadow:0 8px 24px #0003}
+.dialog#photoDialog .iconBtn[data-photo-step]:hover{background:#ffdb64;transform:scale(1.04)}
+@media(max-width:640px){.gallery{gap:9px;padding-bottom:12px}.shot{flex-basis:136px}.shotInfo{min-height:40px}.dialog#photoDialog .lightbox{grid-template-columns:40px minmax(0,1fr) 40px;gap:4px}.dialog#photoDialog .iconBtn[data-photo-step]{width:38px;height:38px;font-size:1.55rem}}
