@@ -33,7 +33,7 @@ const video=document.querySelector("#lightboxVideo");
 function closeVideo(){video.pause();video.removeAttribute("src");video.load();}
 document.querySelectorAll("[data-video-src]").forEach(button=>button.addEventListener("click",()=>{
  document.querySelector("#videoTitle").textContent=button.dataset.videoTitle||"Event video";
- video.poster=button.dataset.videoPoster||"";video.src=button.dataset.videoSrc;video.load();
+ video.poster=button.dataset.videoPoster||"";video.muted=false;video.volume=1;video.src=button.dataset.videoSrc;video.load();
  videoDialog.showModal();video.play().catch(()=>{});
 }));
 document.querySelectorAll('[data-close="video"]').forEach(button=>button.addEventListener("click",()=>videoDialog.close()));
