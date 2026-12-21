@@ -49,7 +49,7 @@ const moreActivities=d=>`<div class="sect-title other-activities" id="more-activ
  ${tiles(d)}`;
 const WORKSHOP_WAZE="https://www.waze.com/live-map/directions/my/selangor/rawang/gamuda-gardens-experience-gallery?to=place.ChIJ5Sf-8j9FzDERH9vd0IUxCzU";
 const careAlt={"en": "Children and teens of different ages and backgrounds cheer together as they watch a shared screen.", "zh": "不同年龄、不同肤色的孩子和青少年一起看着同一个屏幕，开心地欢呼。", "ms": "Kanak-kanak dan remaja pelbagai usia dan latar belakang bersorak sambil melihat skrin yang sama."};
-const UPCOMING={en:"Upcoming Event",zh:"即将举行",ms:"Acara Akan Datang"};
+const UPCOMING={en:"Past Event",zh:"往期活动",ms:"Acara Lepas"};
 const featuredWorkshop=()=>window.gameWorkshopNotes(lang,WORKSHOP_WAZE);
 const talkNames={"en":"Member discussions","zh":"会员讨论区","ms":"Perbincangan ahli"};
 const enquiryEmail="hello@ai-generation.my";

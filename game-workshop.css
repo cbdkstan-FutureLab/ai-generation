@@ -229,3 +229,8 @@
  .edm-learning li svg{transition:transform .3s ease-out,filter .25s}
  .edm-learning li:hover svg{transform:perspective(280px) translateY(-5px) rotateY(-22deg) scale(1.13);filter:drop-shadow(0 0 8px #8bdcff)}
 }
+
+.edm-album-row{grid-template-columns:1fr;margin-top:var(--gap)}
+.edm-album-row .edm-box{justify-content:flex-start;width:100%;min-height:64px}
+.edm-album-row .edm-box strong{font-size:clamp(1rem,1.8vw,1.35rem)}
+.edm-album-row .edm-box strong+span{font-size:.87rem}

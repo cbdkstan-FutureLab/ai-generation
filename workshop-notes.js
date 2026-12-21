@@ -2,9 +2,9 @@
  "use strict";
  const copy={
   en:{
-   slogan:"Build & Play Your Own Game with AI!",
+   slogan:"Build & Play Your Own Game with AI!", albumTitle:"View the event album", albumText:"Photos and student stories from 20 December",
    intro:"You write the prompts, the AI writes the code",
-   date:"19 & 20 Dec 2026", days:"Saturday & Sunday", hours:"10:00 AM – 4:00 PM",
+   date:"20 Dec 2026", days:"Sunday", hours:"10:00 AM – 4:00 PM",
    waze:"Open in Waze", fees:"Fees", cost:"RM30 per child", parents:"Parents FOC",
    age:"Age", ages:"10 to 15 years old (with parents)", team:"Parent & child team workshop",
    prep:"Requirements", laptop:"Bring your own laptop", power:"Fully charged, with charger. A mouse is recommended.",
@@ -17,8 +17,8 @@
    skills:["AI prompting","Game rules & levels 1–5","Sound & background music","Publish online via Vercel"]
   },
   zh:{
-   slogan:"用 AI 制作并试玩自己的游戏！", intro:"你写提示词，AI 写代码",
-   date:"2026 年 12 月 19、20 日",days:"星期六和星期日",hours:"上午 10 点至下午 4 点",
+   slogan:"用 AI 制作并试玩自己的游戏！", albumTitle:"查看活动相册", albumText:"20 日的活动照片与学生故事", intro:"你写提示词，AI 写代码",
+   date:"2026 年 12 月 20 日",days:"星期日",hours:"上午 10 点至下午 4 点",
    waze:"用 Waze 导航", fees:"费用",cost:"每名孩子 RM30",parents:"家长免费",
    age:"年龄",ages:"10 至 15 岁（家长陪同）",team:"家长与孩子组队参加",
    prep:"参加前请准备",laptop:"自带笔记本电脑",power:"请充满电并带上充电器，建议携带鼠标。",
@@ -31,8 +31,8 @@
    skills:["编写 AI 提示词","设计游戏规则与五个关卡","加入音效与背景音乐","用 Vercel 在线发布游戏"]
   },
   ms:{
-   slogan:"Bina dan main permainan sendiri dengan AI!", intro:"Anda tulis arahan, AI tulis kod",
-   date:"19 & 20 Dis 2026",days:"Sabtu dan Ahad",hours:"10:00 pagi – 4:00 petang",
+   slogan:"Bina dan main permainan sendiri dengan AI!", albumTitle:"Lihat album acara", albumText:"Foto dan cerita peserta dari 20 Disember", intro:"Anda tulis arahan, AI tulis kod",
+   date:"20 Dis 2026",days:"Ahad",hours:"10:00 pagi – 4:00 petang",
    waze:"Buka dalam Waze",fees:"Yuran",cost:"RM30 setiap anak",parents:"Percuma untuk ibu bapa",
    age:"Umur",ages:"10 hingga 15 tahun bersama ibu bapa",team:"Bengkel berpasukan untuk ibu bapa dan anak",
    prep:"Keperluan",laptop:"Bawa komputer riba sendiri",power:"Cas sepenuhnya dan bawa pengecas. Tetikus disyorkan.",
@@ -130,6 +130,9 @@
      </div>
      <div class="edm-family"><img width="725" height="466" src="/game-creator-team.webp" alt=""></div>
     </section>
+    <div class="edm-facts edm-album-row">
+     <a class="edm-box edm-place" href="/events/game-creator-2026/album">${icon("calendar")}<div><strong>${t.albumTitle}</strong><span>${t.albumText}</span></div></a>
+    </div>
    </div>
   </article>`;
  };
